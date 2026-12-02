@@ -7,12 +7,14 @@ import * as F from './fechas.js';
 import { crearHoja } from './hoja.js';
 import { crear, icono } from './ui.js';
 import { markdownAHTML } from './markdown.js';
+import { enlaceGoogleCalendar } from './ics.js';
 
 export function crearDetalleEntrada(dialogo, dialogoMover, { alEditar, alBorrar }) {
   const hoja = crearHoja(dialogo);
   const hojaMover = crearHoja(dialogoMover);
   const contenido = dialogo.querySelector('[data-detalle="contenido"]');
   const botonHecha = dialogo.querySelector('[data-detalle="hecha"]');
+  const enlaceGoogle = dialogo.querySelector('[data-detalle="google"]');
   const formMover = dialogoMover.querySelector('form');
   const atajosMover = dialogoMover.querySelector('[data-mover="atajos"]');
   let idActual = null;
@@ -51,6 +53,7 @@ export function crearDetalleEntrada(dialogo, dialogoMover, { alEditar, alBorrar 
     // El botón de hecha solo existe para tareas y entregas
     botonHecha.hidden = !E.esCompletable(entrada);
     botonHecha.querySelector('span').textContent = E.estaHecha(entrada) ? 'Marcar como pendiente' : 'Marcar como hecha';
+    enlaceGoogle.href = enlaceGoogleCalendar(entrada);
   }
 
   function abrir(id) {

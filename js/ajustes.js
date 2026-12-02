@@ -9,6 +9,8 @@ const POR_DEFECTO = {
   primeraVisita: null,   // 'AAAA-MM-DD'
   ultimaCopia: null,     // fecha y hora ISO de la última copia de seguridad
   recordarCopiaDesde: null, // 'AAAA-MM-DD': "Más tarde" pospone el aviso hasta ese día
+  comunidad: null,       // clave de la comunidad para los festivos ('andalucia'...) o null
+  github: null,          // usuario de GitHub (opcional) para ver su actividad
 };
 
 let ajustes = cargar();

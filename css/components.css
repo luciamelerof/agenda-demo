@@ -1476,3 +1476,272 @@
     min-height: 22rem;
   }
 }
+
+/* ==========================================================================
+   Añadir escribiendo (campo fijo en Hoy)
+   ========================================================================== */
+
+.rapido {
+  margin-bottom: var(--s-5);
+}
+
+.rapido__fila {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.rapido__campo {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--toque);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 16px; /* evita el zoom del iPhone */
+}
+
+.rapido__campo:focus-visible {
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+/* Lo que se va a crear: tipo · título · día */
+.propuesta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+  font-size: var(--fs-sm);
+}
+
+.propuesta__tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0 0.4em;
+  border-left: 2px solid var(--tipo);
+  background: color-mix(in oklab, var(--tipo) 10%, transparent);
+  font-size: var(--fs-xs);
+}
+
+.propuesta__tipo .icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  color: var(--tipo);
+}
+
+.propuesta__titulo {
+  font-weight: 500;
+}
+
+.propuesta__fecha {
+  color: var(--ink-2);
+}
+
+/* ==========================================================================
+   Festivos y actividad de GitHub
+   ========================================================================== */
+
+.dia-mes.es-festivo:not([data-heat]),
+.tira__dia.es-festivo:not([aria-pressed="true"]) {
+  background: color-mix(in oklab, var(--line) 30%, var(--surface));
+}
+
+.dia-mes.es-festivo .dia-mes__num,
+.tira__dia.es-festivo .tira__num {
+  font-style: italic;
+}
+
+.festivo-nombre,
+.github-dia {
+  margin-bottom: var(--s-2);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.festivo-nombre {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 24;
+}
+
+.github-dia {
+  margin-top: var(--s-2);
+}
+
+/* Subidas a GitHub: un cuadradito de tinta, distinto de las entradas */
+.marca--github {
+  background: var(--ink);
+}
+
+/* ==========================================================================
+   Ctrl+K (escritorio)
+   ========================================================================== */
+
+.nav .nav__buscar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .nav .nav__buscar {
+    display: inline-flex;
+    justify-content: flex-start;
+    margin: var(--s-4) var(--s-3) 0;
+    font-size: var(--fs-sm);
+  }
+
+  .nav__buscar .kbd {
+    margin-left: auto;
+  }
+}
+
+.kbd {
+  display: inline-block;
+  padding: 0 0.4em;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.paleta {
+  width: min(38rem, calc(100vw - 2rem));
+  margin: 12vh auto auto;
+  padding: 0;
+  border: var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 color-mix(in oklab, #000 20%, transparent);
+  overflow: hidden;
+}
+
+.paleta::backdrop {
+  background: color-mix(in oklab, #000 35%, transparent);
+}
+
+.paleta__entrada {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-bottom: var(--hairline);
+}
+
+.paleta__entrada .icon {
+  color: var(--ink-2);
+}
+
+.paleta__entrada input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--s-2) 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--fs-md);
+}
+
+.paleta__entrada input:focus-visible {
+  outline: none; /* el recuadro entero indica dónde estás */
+}
+
+.paleta__lista {
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: var(--s-2);
+  list-style: none;
+}
+
+.paleta__lista:empty {
+  display: none;
+}
+
+.paleta__grupo {
+  padding: var(--s-3) var(--s-2) var(--s-1);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--toque);
+  padding: var(--s-2) var(--s-3);
+  border-left: 2px solid transparent;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.opcion > .icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--tipo);
+}
+
+.opcion .propuesta {
+  margin: 0;
+}
+
+.opcion[aria-selected="true"] {
+  border-left-color: var(--accent);
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+
+.opcion__accion {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.opcion__titulo {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.opcion__fecha {
+  flex-shrink: 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.paleta__ayuda {
+  padding: var(--s-4);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.paleta__ayuda ul {
+  margin: var(--s-2) 0 var(--s-3);
+  padding-left: 1.2em;
+  color: var(--ink);
+}
+
+select.ajuste__campo {
+  cursor: pointer;
+}
+
+/* Los enlaces con aspecto de botón (p. ej. "Añadir a Google Calendar") sin subrayado */
+a.btn {
+  text-decoration: none;
+}
+
+@media (min-width: 1024px) {
+  .nav .nav__buscar {
+    white-space: nowrap;
+    padding-inline: var(--s-3);
+  }
+}

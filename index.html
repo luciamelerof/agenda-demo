@@ -45,6 +45,11 @@
         <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#settings"></use></svg>
         Ajustes
       </a>
+      <button class="btn btn--fantasma nav__buscar" type="button" data-accion="paleta" aria-keyshortcuts="Control+K">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg>
+        Buscar o añadir
+        <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+      </button>
       <button class="btn btn--primario nav__nueva" type="button" data-accion="nueva">
         <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
         Nueva entrada
@@ -81,6 +86,19 @@
           </div>
           <div class="tira__dias" data-tira="dias" role="group" aria-label="Elige un día"></div>
         </div>
+
+        <!-- Añadir escribiendo normal -->
+        <form class="rapido" data-rapido novalidate>
+          <label class="visually-hidden" for="campo-rapido">Añadir escribiendo, por ejemplo: médico jueves 9:00</label>
+          <div class="rapido__fila">
+            <input id="campo-rapido" class="rapido__campo" name="frase" type="text" autocomplete="off"
+                   enterkeyhint="done" placeholder="Escribe: «médico jueves 9:00»" aria-describedby="rapido-propuesta">
+            <button class="btn btn--primario btn--icono" type="submit" aria-label="Añadir">
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
+            </button>
+          </div>
+          <p id="rapido-propuesta" class="propuesta" data-rapido="propuesta" aria-live="polite" hidden></p>
+        </form>
 
         <!-- Agenda: 7 días desde el elegido -->
         <div class="agenda" data-agenda></div>
@@ -159,6 +177,31 @@
           <p class="ajuste__ayuda">«Auto» usa el mismo modo que tu móvil u ordenador.</p>
         </div>
 
+        <h2 class="titulo-seccion ajustes__grupo">Calendario</h2>
+        <div class="ajuste">
+          <label class="ajuste__etiqueta" for="ajuste-comunidad">Festivos</label>
+          <select class="ajuste__campo" id="ajuste-comunidad" name="comunidad">
+            <option value="">Solo los nacionales</option>
+          </select>
+          <p class="ajuste__ayuda">Añade los festivos de tu comunidad autónoma.</p>
+        </div>
+        <div class="ajuste ajuste--bloque">
+          <span class="ajuste__etiqueta">Google Calendar y otros</span>
+          <p class="ajuste__ayuda">Para pasar una sola cita a Google Calendar, ábrela y pulsa «Añadir a Google Calendar». Para pasarlas todas de golpe, descarga el archivo y en Google Calendar (en el ordenador) ve a Configuración → Importar y exportar.</p>
+          <div class="ajuste__botones">
+            <button class="btn" type="button" data-ajustes="descargar-ics">
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar-days"></use></svg>
+              Descargar mis citas
+            </button>
+            <button class="btn" type="button" data-ajustes="importar-ics">
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#upload"></use></svg>
+              Importar un calendario
+            </button>
+            <input type="file" accept="text/calendar,.ics" data-ajustes="archivo-ics" hidden>
+          </div>
+          <p class="ajuste__ayuda">«Importar» sirve con el archivo de calendario de Moodle, Google, Outlook… Si importas el mismo dos veces, no se duplica nada.</p>
+        </div>
+
         <h2 class="titulo-seccion ajustes__grupo">Copia de seguridad</h2>
         <div class="ajuste ajuste--bloque">
           <p class="ajuste__ayuda">Tus datos se guardan solo en este dispositivo. Guarda una copia de vez en cuando por si se borra el navegador o cambias de móvil.</p>
@@ -192,6 +235,18 @@
             Borrar todo
           </button>
         </div>
+
+        <h2 class="titulo-seccion ajustes__grupo">Para quien programa</h2>
+        <form class="ajuste ajuste--bloque" data-ajustes="form-github" novalidate>
+          <label class="ajuste__etiqueta" for="ajuste-github">Mostrar mi actividad de GitHub</label>
+          <p class="ajuste__ayuda">Escribe tu usuario y verás en el calendario los días en que subiste código. Déjalo vacío para quitarlo.</p>
+          <div class="ajuste__botones">
+            <input class="ajuste__campo" id="ajuste-github" name="github" type="text" autocomplete="off"
+                   autocapitalize="off" spellcheck="false" placeholder="usuario">
+            <button class="btn" type="submit">Guardar</button>
+          </div>
+          <p class="ajuste__estado" data-ajustes="estado-github" aria-live="polite"></p>
+        </form>
 
         <p class="ajustes__creditos">Agenda · versión de demostración hecha por Lucía Melero.</p>
       </section>
@@ -328,6 +383,10 @@
           <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pencil"></use></svg>
           Editar
         </button>
+        <a class="btn" data-detalle="google" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar-days"></use></svg>
+          Añadir a Google Calendar
+        </a>
         <button class="btn" type="button" data-detalle="mover">
           <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right-left"></use></svg>
           Mover a…
@@ -363,6 +422,28 @@
         <button class="btn btn--primario" type="submit">Mover</button>
       </footer>
     </form>
+  </dialog>
+
+  <!-- Ctrl+K (escritorio): añadir escribiendo o buscar -->
+  <dialog id="paleta" class="paleta" aria-label="Buscar o añadir">
+    <div class="paleta__entrada">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg>
+      <input data-paleta="campo" type="text" role="combobox" aria-expanded="true" aria-controls="paleta-lista"
+             aria-autocomplete="list" autocomplete="off" spellcheck="false"
+             aria-label="Escribe algo nuevo o busca" placeholder="examen inglés viernes 10:00 · o busca…">
+      <kbd class="kbd" aria-hidden="true">Esc</kbd>
+    </div>
+    <ul id="paleta-lista" class="paleta__lista" role="listbox" aria-label="Opciones" data-paleta="lista"></ul>
+    <div class="paleta__ayuda" data-paleta="ayuda">
+      <p>Escribe normal y pulsa Enter para añadirlo:</p>
+      <ul>
+        <li>examen inglés viernes 10:00</li>
+        <li>entrega trabajo 15/12</li>
+        <li>comprar pan mañana</li>
+      </ul>
+      <p>O escribe parte de un título para buscarlo.</p>
+    </div>
+    <div class="avisos" role="status" aria-live="polite"></div>
   </dialog>
 
   <!-- Confirmación (borrar todo, restaurar copia) -->

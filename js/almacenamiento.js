@@ -80,6 +80,9 @@ function validarEntradas(lista) {
       completadaEn: RE_FECHA.test(e.completadaEn) ? e.completadaEn : null,
       borrada: e.borrada === true,
       ejemplo: e.ejemplo === true, // entradas de ejemplo de la bienvenida
+      // Entradas importadas de otro calendario: de dónde vienen y su id original
+      origen: typeof e.origen === 'string' ? e.origen : null,
+      uidExterno: typeof e.uidExterno === 'string' ? e.uidExterno : null,
       creada: typeof e.creada === 'string' ? e.creada : ahora,
       actualizada: typeof e.actualizada === 'string' ? e.actualizada : ahora,
     }));

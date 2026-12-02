@@ -5,6 +5,10 @@ import * as F from './fechas.js';
 import * as A from './ajustes.js';
 import { iniciarAjustes, pintarRecordatorioCopia } from './vista-ajustes.js';
 import { mostrarBienvenidaSiHaceFalta } from './bienvenida.js';
+import { cargarFestivos, decorarFestivo, pintarFestivo, describirFestivo } from './festivos.js';
+import * as GH from './github-actividad.js';
+import { iniciarAnadidoRapido } from './anadido-rapido.js';
+import { crearPaleta } from './paleta.js';
 import { iniciarNavegacion } from './navegacion.js';
 import { iniciarSelectorTema, saludo, crear, aviso, conservarFoco } from './ui.js';
 import {
@@ -30,17 +34,28 @@ function pintarCabeceraHoy() {
 }
 pintarCabeceraHoy();
 
+/** Todo lo de un día: festivo, entradas y (si está activada) actividad de GitHub. */
+function pintarTodoElDia(iso, contenedor) {
+  pintarFestivo(iso, contenedor);
+  pintarEntradasDia(iso, contenedor);
+  GH.pintarDia(iso, contenedor);
+  return contenedor.childElementCount > 0;
+}
+
 const vistaHoy = crearVistaHoy(document.querySelector('[data-vista="hoy"]'), {
-  pintarDia: pintarEntradasDia,
+  pintarDia: pintarTodoElDia,
   pintarAtrasadas,
-  decorarDiaTira: (iso, boton) => pintarMarcas(iso, boton.querySelector('.tira__marcas')),
+  decorarDiaTira: (iso, boton) => {
+    decorarFestivo(iso, boton);
+    pintarMarcas(iso, boton.querySelector('.tira__marcas'));
+  },
 });
 
 const zonaDetalleDia = document.querySelector('[data-dia-detalle]');
 function pintarDetalleDia(iso) {
   const titulo = F.formatoLargo(iso).replace(/ de \d{4}$/, '');
-  const contenido = crear('div');
-  if (!pintarEntradasDia(iso, contenido)) contenido.append(crear('p', 'agenda__vacio', 'Nada previsto.'));
+  const contenido = crear('div', 'agenda__contenido');
+  if (!pintarTodoElDia(iso, contenido)) contenido.append(crear('p', 'agenda__vacio', 'Nada previsto.'));
   zonaDetalleDia.replaceChildren(
     crear('h2', 'detalle__titulo', titulo.charAt(0).toUpperCase() + titulo.slice(1)),
     contenido,
@@ -49,9 +64,15 @@ function pintarDetalleDia(iso) {
 
 const calendario = crearCalendario(document.querySelector('[data-calendario]'), {
   alSeleccionar: pintarDetalleDia,
-  pintarCelda: pintarMarcas,
-  decorarDia: decorarDiaHeat,
-  describirDia: (iso) => describirDia(iso) + describirHeat(iso),
+  pintarCelda: (iso, contenedor) => {
+    pintarMarcas(iso, contenedor);
+    GH.marcarDia(iso, contenedor);
+  },
+  decorarDia: (iso, boton) => {
+    decorarFestivo(iso, boton);
+    decorarDiaHeat(iso, boton);
+  },
+  describirDia: (iso) => describirFestivo(iso) + describirDia(iso) + describirHeat(iso) + GH.describirDia(iso),
 });
 pintarLeyenda(document.querySelector('[data-leyenda]'));
 pintarDetalleDia(calendario.seleccionado);
@@ -116,7 +137,9 @@ function fechaParaNueva() {
 // Cuando cambian las entradas, se repinta todo lo que las muestra
 // -----------------------------------------------------------------------------
 
-const vistaAjustes = iniciarAjustes(document.querySelector('[data-vista="ajustes"]'));
+const vistaAjustes = iniciarAjustes(document.querySelector('[data-vista="ajustes"]'), {
+  alCambiarExternos: () => repintarTodo(),
+});
 const zonaRecordatorio = document.querySelector('[data-recordatorio]');
 pintarRecordatorioCopia(zonaRecordatorio);
 
@@ -189,6 +212,29 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) comprobarCambioDeDia();
 });
 
+
+// -----------------------------------------------------------------------------
+// Añadir escribiendo normal: campo fijo en "Hoy" y Ctrl+K en escritorio
+// -----------------------------------------------------------------------------
+
+iniciarAnadidoRapido(document.querySelector('[data-rapido]'), () => vistaHoy.seleccionado);
+
+const paleta = crearPaleta(document.querySelector('#paleta'), {
+  fechaPorDefecto: fechaParaNueva,
+  alElegir: (entrada) => detalle.abrir(entrada.id),
+});
+document.querySelectorAll('[data-accion="paleta"]').forEach((b) => b.addEventListener('click', paleta.abrir));
+
+// -----------------------------------------------------------------------------
+// Datos externos: festivos (de este año y el siguiente) y actividad de GitHub
+// -----------------------------------------------------------------------------
+
+const anioActual = Number(F.hoyISO().slice(0, 4));
+cargarFestivos([anioActual, anioActual + 1]).then(() => {
+  vistaAjustes.rellenarComunidades();
+  repintarTodo();
+});
+if (GH.activa()) GH.cargarActividad().then(repintarTodo);
 
 // -----------------------------------------------------------------------------
 // Primera visita

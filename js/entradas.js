@@ -89,6 +89,30 @@ export function atrasadas(hoy) {
     .sort((a, b) => (a.limite ?? a.fecha).localeCompare(b.limite ?? b.fecha));
 }
 
+/** Quita tildes y mayúsculas para comparar textos. */
+const sinTildes = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/**
+ * Busca en títulos y notas (todas las palabras deben aparecer).
+ * Primero lo que está por venir, del más cercano al más lejano; luego lo pasado.
+ */
+export function buscar(consulta, hoy, limite = 8) {
+  const palabras = sinTildes(consulta).split(/\s+/).filter(Boolean);
+  if (palabras.length === 0) return [];
+  return visibles()
+    .filter((e) => {
+      const texto = sinTildes(`${e.titulo} ${e.texto}`);
+      return palabras.every((p) => texto.includes(p));
+    })
+    .sort((a, b) => {
+      const futuroA = a.fecha >= hoy;
+      const futuroB = b.fecha >= hoy;
+      if (futuroA !== futuroB) return futuroA ? -1 : 1;
+      return futuroA ? a.fecha.localeCompare(b.fecha) : b.fecha.localeCompare(a.fecha);
+    })
+    .slice(0, limite);
+}
+
 /** Tareas y entregas marcadas como hechas ese día (para el heatmap). */
 export function completadasEn(iso) {
   return visibles().filter((e) => e.completadaEn === iso);
@@ -229,6 +253,44 @@ export function borrarTodo() {
   guardarYAvisar();
 }
 
+/**
+ * Importa eventos de otro calendario. Si un evento ya se importó (mismo uid),
+ * se actualizan su título, día y hora, pero se respetan tus notas y si está hecha.
+ * @returns {{ nuevas: number, actualizadas: number }}
+ */
+export function importarExternas(eventos, origen) {
+  let nuevas = 0;
+  let actualizadas = 0;
+  const momento = ahora();
+  for (const ev of eventos) {
+    const indice = entradas.findIndex((e) => e.origen === origen && e.uidExterno === ev.uid);
+    if (indice !== -1) {
+      const e = entradas[indice];
+      if (e.titulo !== ev.titulo || e.fecha !== ev.fecha || e.hora !== ev.hora || e.borrada) {
+        entradas[indice] = { ...e, titulo: ev.titulo, fecha: ev.fecha, hora: ev.hora, borrada: false, actualizada: momento };
+        actualizadas++;
+      }
+    } else {
+      entradas.push(normalizar({
+        tipo: ev.tipo,
+        titulo: ev.titulo.slice(0, 200),
+        fecha: ev.fecha,
+        hora: ev.hora,
+        texto: ev.descripcion,
+        completadaEn: null,
+        origen,
+        uidExterno: ev.uid,
+        id: generarId(),
+        creada: momento,
+        actualizada: momento,
+      }));
+      nuevas++;
+    }
+  }
+  if (nuevas || actualizadas) guardarYAvisar();
+  return { nuevas, actualizadas };
+}
+
 /** Todas las entradas tal cual se guardan (para la copia de seguridad). */
 export function paraCopia() {
   return [...entradas];
@@ -254,6 +316,8 @@ function normalizar(e) {
     completadaEn: completable ? e.completadaEn ?? null : null,
     borrada: e.borrada === true,
     ejemplo: e.ejemplo === true,
+    origen: e.origen ?? null,
+    uidExterno: e.uidExterno ?? null,
     creada: e.creada,
     actualizada: e.actualizada,
   };

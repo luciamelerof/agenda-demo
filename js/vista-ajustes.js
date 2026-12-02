@@ -7,6 +7,9 @@ import * as F from './fechas.js';
 import { crearCopia, leerCopia } from './almacenamiento.js';
 import { confirmar } from './hoja.js';
 import { aviso, crear } from './ui.js';
+import { comunidades } from './festivos.js';
+import { descargarICS, leerEventosICS, tipoEventoImportado } from './ics.js';
+import { cargarActividad, usuarioValido } from './github-actividad.js';
 
 const DIAS_PARA_RECORDAR = 30;
 
@@ -79,7 +82,11 @@ async function restaurarCopia(archivo) {
 // Sección Ajustes
 // -----------------------------------------------------------------------------
 
-export function iniciarAjustes(raiz) {
+/**
+ * @param {HTMLElement} raiz  sección Ajustes
+ * @param {{ alCambiarExternos: () => void }} opciones  avisa al cambiar festivos o GitHub
+ */
+export function iniciarAjustes(raiz, { alCambiarExternos = () => {} } = {}) {
   const campoNombre = raiz.querySelector('[name="nombre"]');
   const textoUltimaCopia = raiz.querySelector('[data-ajustes="ultima-copia"]');
   const inputArchivo = raiz.querySelector('[data-ajustes="archivo"]');
@@ -87,6 +94,63 @@ export function iniciarAjustes(raiz) {
   const filaEjemplos = raiz.querySelector('[data-ajustes="fila-ejemplos"]');
 
   botonEnviar.hidden = !puedeCompartirArchivos();
+
+  // --- Festivos: nacionales + la comunidad elegida ---
+  const selectorComunidad = raiz.querySelector('[name="comunidad"]');
+  function rellenarComunidades() {
+    const opciones = Object.entries(comunidades());
+    selectorComunidad.replaceChildren(
+      new Option('Solo los nacionales', ''),
+      ...opciones.map(([clave, nombre]) => new Option(nombre, clave)),
+    );
+    selectorComunidad.value = A.leer('comunidad') ?? '';
+  }
+  selectorComunidad.addEventListener('change', () => {
+    A.cambiar({ comunidad: selectorComunidad.value || null });
+    alCambiarExternos();
+  });
+
+  // --- Importar un calendario (.ics) ---
+  const inputCalendario = raiz.querySelector('[data-ajustes="archivo-ics"]');
+  inputCalendario.addEventListener('change', async () => {
+    const archivo = inputCalendario.files[0];
+    inputCalendario.value = '';
+    if (!archivo) return;
+    const eventos = leerEventosICS(await archivo.text());
+    if (eventos.length === 0) {
+      aviso('No hemos encontrado citas en ese archivo.', { error: true });
+      return;
+    }
+    const { nuevas, actualizadas } = E.importarExternas(eventos.map((ev) => ({
+      ...ev,
+      tipo: tipoEventoImportado(ev),
+      // Algunos calendarios (Moodle) mandan HTML: se queda solo el texto
+      descripcion: ev.descripcion.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1000),
+    })), 'calendario');
+    aviso(nuevas || actualizadas
+      ? `Importado: ${nuevas} ${nuevas === 1 ? 'nueva' : 'nuevas'}, ${actualizadas} ${actualizadas === 1 ? 'actualizada' : 'actualizadas'}.`
+      : 'Ya tenías todo eso en la agenda.');
+  });
+
+  // --- Actividad de GitHub (opcional) ---
+  const formGithub = raiz.querySelector('[data-ajustes="form-github"]');
+  const estadoGithub = raiz.querySelector('[data-ajustes="estado-github"]');
+  formGithub.elements.github.value = A.leer('github') ?? '';
+  formGithub.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    const usuario = formGithub.elements.github.value.trim().replace(/^@/, '');
+    if (usuario && !usuarioValido(usuario)) {
+      estadoGithub.textContent = 'Ese nombre de usuario no es válido.';
+      return;
+    }
+    A.cambiar({ github: usuario || null });
+    estadoGithub.textContent = usuario ? 'Consultando GitHub…' : 'Actividad de GitHub desactivada.';
+    const resultado = await cargarActividad({ forzar: true });
+    estadoGithub.textContent = resultado.ok
+      ? (usuario ? `Listo: se muestran las subidas de ${usuario}.` : 'Actividad de GitHub desactivada.')
+      : resultado.mensaje;
+    alCambiarExternos();
+  });
 
   // Nombre: se guarda al salir del campo o al pulsar Enter
   campoNombre.value = A.leer('nombre');
@@ -100,6 +164,16 @@ export function iniciarAjustes(raiz) {
     if (accion === 'guardar') guardarCopia();
     if (accion === 'enviar') enviarCopia();
     if (accion === 'restaurar') inputArchivo.click();
+    if (accion === 'importar-ics') inputCalendario.click();
+    if (accion === 'descargar-ics') {
+      const hoy = F.hoyISO();
+      const pendientes = E.todas().filter((e) => e.fecha >= hoy && (e.tipo === 'examen' || e.tipo === 'entrega' || e.hora));
+      if (pendientes.length === 0) aviso('No hay exámenes, entregas ni citas con hora próximas.');
+      else {
+        descargarICS(pendientes, `mi-agenda-${hoy}.ics`);
+        aviso(`Archivo con ${pendientes.length} ${pendientes.length === 1 ? 'cita' : 'citas'} descargado.`);
+      }
+    }
     if (accion === 'borrar-ejemplos') {
       E.borrarEjemplos();
       aviso('Ejemplos borrados.');
@@ -134,7 +208,7 @@ export function iniciarAjustes(raiz) {
   }
 
   pintar();
-  return { pintar };
+  return { pintar, rellenarComunidades };
 }
 
 // -----------------------------------------------------------------------------
