@@ -1,15 +1,21 @@
-// main.js — Punto de entrada: arranca los módulos y los conecta.
+// main.js — Punto de entrada: crea los módulos y los conecta entre sí.
 
+import * as E from './entradas.js';
+import * as F from './fechas.js';
 import { iniciarNavegacion } from './navegacion.js';
-import { iniciarSelectorTema, saludo, crear } from './ui.js';
+import { iniciarSelectorTema, saludo, crear, aviso, conservarFoco } from './ui.js';
 import { crearVistaHoy } from './vista-hoy.js';
 import { crearCalendario } from './calendario.js';
-import * as F from './fechas.js';
+import { crearFormulario } from './formulario.js';
+import { crearDetalleEntrada } from './detalle-entrada.js';
+import {
+  pintarEntradasDia, pintarAtrasadas, pintarMarcas, describirDia, pintarProximos, activarDeslizarParaCompletar,
+} from './vista-entradas.js';
 
 iniciarSelectorTema(document.querySelector('[data-selector-tema]'));
 
 // -----------------------------------------------------------------------------
-// Vista "Hoy": saludo, tira semanal y agenda de 7 días
+// Vistas
 // -----------------------------------------------------------------------------
 
 function pintarCabeceraHoy() {
@@ -18,50 +24,129 @@ function pintarCabeceraHoy() {
 }
 pintarCabeceraHoy();
 
-const vistaHoy = crearVistaHoy(document.querySelector('[data-vista="hoy"]'));
+const vistaHoy = crearVistaHoy(document.querySelector('[data-vista="hoy"]'), {
+  pintarDia: pintarEntradasDia,
+  pintarAtrasadas,
+  decorarDiaTira: (iso, boton) => pintarMarcas(iso, boton.querySelector('.tira__marcas')),
+});
 
-// -----------------------------------------------------------------------------
-// Vista "Calendario": mes y, debajo, lo que hay el día elegido
-// -----------------------------------------------------------------------------
-
-const detalle = document.querySelector('[data-dia-detalle]');
-
-function pintarDetalle(iso) {
-  const titulo = F.formatoLargo(iso).replace(/ de \d{4}$/, ''); // sin el año
-  detalle.replaceChildren(
+const zonaDetalleDia = document.querySelector('[data-dia-detalle]');
+function pintarDetalleDia(iso) {
+  const titulo = F.formatoLargo(iso).replace(/ de \d{4}$/, '');
+  const contenido = crear('div');
+  if (!pintarEntradasDia(iso, contenido)) contenido.append(crear('p', 'agenda__vacio', 'Nada previsto.'));
+  zonaDetalleDia.replaceChildren(
     crear('h2', 'detalle__titulo', titulo.charAt(0).toUpperCase() + titulo.slice(1)),
-    crear('p', 'agenda__vacio', 'Nada previsto.'),
+    contenido,
   );
 }
 
 const calendario = crearCalendario(document.querySelector('[data-calendario]'), {
-  alSeleccionar: pintarDetalle,
+  alSeleccionar: pintarDetalleDia,
+  pintarCelda: pintarMarcas,
+  describirDia,
 });
-pintarDetalle(calendario.seleccionado);
+pintarDetalleDia(calendario.seleccionado);
+
+const zonaProximos = document.querySelector('[data-proximos]');
+pintarProximos(zonaProximos);
+
+let seccionActual = 'hoy';
+iniciarNavegacion({
+  alCambiar: (seccion) => {
+    seccionActual = seccion;
+  },
+});
 
 // -----------------------------------------------------------------------------
-// Navegación entre secciones
+// Paneles: crear/editar y detalle de una entrada
 // -----------------------------------------------------------------------------
 
-iniciarNavegacion();
+const formulario = crearFormulario(document.querySelector('#hoja-formulario'));
 
-// Si la app se queda abierta pasada la medianoche, "hoy" se actualiza solo
+const detalle = crearDetalleEntrada(
+  document.querySelector('#hoja-detalle'),
+  document.querySelector('#hoja-mover'),
+  {
+    alEditar: (id) => formulario.abrir({ id }),
+    alBorrar: borrarConDeshacer,
+  },
+);
+
+function borrarConDeshacer(id) {
+  const entrada = E.borrar(id);
+  if (!entrada) return;
+  aviso(`«${entrada.titulo}» borrada.`, { accion: 'Deshacer', alPulsar: () => E.restaurar(id) });
+}
+
+/** Día propuesto al crear: el que estás mirando en Hoy o en el Calendario. */
+function fechaParaNueva() {
+  if (seccionActual === 'calendario') return calendario.seleccionado;
+  if (seccionActual === 'hoy') return vistaHoy.seleccionado;
+  return F.hoyISO();
+}
+
+// -----------------------------------------------------------------------------
+// Cuando cambian las entradas, se repinta todo lo que las muestra
+// -----------------------------------------------------------------------------
+
+function repintarTodo() {
+  conservarFoco(() => {
+    vistaHoy.render();
+    calendario.render();
+    pintarDetalleDia(calendario.seleccionado);
+    pintarProximos(zonaProximos);
+    detalle.refrescar();
+  });
+}
+
+E.suscribir(({ error } = {}) => {
+  if (error) aviso(error, { error: true });
+  repintarTodo();
+});
+
+// -----------------------------------------------------------------------------
+// Acciones (delegadas: las tarjetas se recrean al repintar)
+// -----------------------------------------------------------------------------
+
+document.addEventListener('click', (evento) => {
+  const control = evento.target.closest('[data-accion]');
+  if (!control) return;
+  const id = control.closest('[data-id]')?.dataset.id;
+
+  if (control.dataset.accion === 'nueva') formulario.abrir({ fecha: fechaParaNueva() });
+  if (control.dataset.accion === 'detalle') detalle.abrir(id);
+});
+
+document.addEventListener('change', (evento) => {
+  if (evento.target.dataset.accion !== 'alternar') return;
+  E.alternarHecha(evento.target.closest('[data-id]').dataset.id);
+});
+
+// Deslizar una tarjeta a la derecha = marcar como hecha
+const alCompletarDeslizando = (id) => {
+  const entrada = E.buscarPorId(id);
+  E.alternarHecha(id);
+  aviso(E.estaHecha(E.buscarPorId(id)) ? `Hecha: ${entrada.titulo}` : `Pendiente: ${entrada.titulo}`, {
+    accion: 'Deshacer',
+    alPulsar: () => E.alternarHecha(id),
+  });
+};
+document.querySelectorAll('[data-vista]').forEach((vista) => activarDeslizarParaCompletar(vista, alCompletarDeslizando));
+
+// -----------------------------------------------------------------------------
+// Cambio de día a medianoche
+// -----------------------------------------------------------------------------
+
 let diaActual = F.hoyISO();
 function comprobarCambioDeDia() {
   if (F.hoyISO() === diaActual) return;
   diaActual = F.hoyISO();
   pintarCabeceraHoy();
-  vistaHoy.render();
-  calendario.render();
+  repintarTodo();
 }
 setInterval(comprobarCambioDeDia, 60_000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) comprobarCambioDeDia();
 });
 
-// El botón "+" y "Nueva entrada" abrirán el panel de crear en la fase 4
-document.querySelectorAll('[data-accion="nueva"]').forEach((boton) => {
-  boton.addEventListener('click', () => {
-    console.info('Crear entrada: llega en la fase 4');
-  });
-});

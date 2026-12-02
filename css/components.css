@@ -429,6 +429,11 @@
   color: var(--ink-2);
 }
 
+/* "Sin hacer de días anteriores": discreto, con la raya en acento */
+.agenda__dia--atrasadas .agenda__titulo {
+  border-bottom-color: var(--accent);
+}
+
 /* El bloque de hoy lleva una marca de acento en el margen, como un pósit */
 .agenda__dia--hoy .agenda__titulo {
   border-bottom-color: var(--accent);
@@ -581,4 +586,572 @@
   .dia-mes {
     min-height: 6rem;
   }
+}
+
+/* ==========================================================================
+   Entradas
+   ========================================================================== */
+
+/* Una tarea o entrega vencida pasa a usar el acento */
+.urg--vencida { --tipo: var(--accent); }
+
+.lista-entradas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+/* --- Tarjeta --- */
+.entrada {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 3.5rem;
+  padding-right: var(--s-2);
+  border: var(--hairline);
+  border-left: 3px solid var(--tipo);
+  border-radius: var(--radius);
+  background: var(--surface);
+  touch-action: pan-y; /* deslizar en horizontal = marcar como hecha */
+  transition: transform var(--dur) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.entrada.urg--cerca {
+  border-left-width: 5px;
+}
+
+/* Mientras se desliza lo bastante, la tarjeta avisa de que se va a marcar */
+.entrada--lista {
+  border-color: var(--ink);
+  box-shadow: -6px 0 0 var(--ink);
+}
+
+/* Casilla: la zona táctil es toda la etiqueta (44 × 44 px) */
+.entrada__check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--toque);
+  height: var(--toque);
+  cursor: pointer;
+}
+
+.entrada__check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+.entrada__icono {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--toque);
+  height: var(--toque);
+  color: var(--tipo);
+}
+
+.entrada__cuerpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  min-height: var(--toque);
+  justify-content: center;
+  padding: var(--s-2) 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.entrada__titulo {
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+.entrada__meta {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.entrada.urg--inminente .entrada__meta,
+.entrada.urg--hoy .entrada__meta,
+.entrada.urg--vencida .entrada__meta {
+  color: var(--tipo);
+  font-weight: 500;
+}
+
+.entrada.es-hecha .entrada__titulo {
+  text-decoration: line-through;
+  color: var(--ink-2);
+}
+
+.entrada.es-hecha {
+  opacity: 0.75;
+}
+
+.insignia {
+  flex-shrink: 0;
+  padding: 0 0.4em;
+  border-radius: var(--radius);
+  background: var(--tipo);
+  color: var(--bg);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+
+/* --- Marcas pequeñas (tira y mes): un cuadradito por entrada --- */
+.marca {
+  width: 6px;
+  height: 6px;
+  background: var(--tipo);
+}
+
+.marca.es-hecha {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--tipo);
+}
+
+/* En la tira, sobre el día elegido (fondo de tinta), las marcas van en papel */
+.tira__dia[aria-pressed="true"] .marca {
+  background: var(--bg);
+}
+
+/* --- Próximos y regla de 14 días --- */
+.proximos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.proximo__boton {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: var(--s-3);
+  border: var(--hairline);
+  border-left: 3px solid var(--tipo);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.proximo__fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.proximo__titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 500;
+}
+
+.proximo__titulo .icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--tipo);
+}
+
+.proximo__dias {
+  flex-shrink: 0;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.proximo.urg--cerca .proximo__dias {
+  color: var(--ink);
+}
+
+.proximo.urg--inminente .proximo__dias,
+.proximo.urg--hoy .proximo__dias,
+.proximo.urg--vencida .proximo__dias {
+  padding: 0 0.4em;
+  border-radius: var(--radius);
+  background: var(--tipo);
+  color: var(--bg);
+}
+
+.proximo__fecha {
+  margin-left: calc(1rem + var(--s-2));
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.regla {
+  position: relative;
+  display: block;
+  height: 7px;
+  margin: var(--s-2) 0 0 calc(1rem + var(--s-2));
+  border-bottom: 1px solid var(--line-strong);
+  background: repeating-linear-gradient(to right, var(--line-strong) 0 1px, transparent 1px calc(100% / 14));
+}
+
+.regla__relleno {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--progreso, 0%);
+  background: var(--tipo);
+}
+
+.proximo.urg--lejos .regla__relleno {
+  background: color-mix(in oklab, var(--tipo) 45%, transparent);
+}
+
+/* --- Texto con formato (notas) --- */
+.prosa > * + * {
+  margin-top: var(--s-2);
+}
+
+.prosa ul {
+  padding-left: 1.2em;
+}
+
+.prosa code {
+  padding: 0 0.3em;
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+/* ==========================================================================
+   Paneles inferiores (bottom sheets)
+   ========================================================================== */
+
+.hoja {
+  /* Pegada abajo, a todo lo ancho; por encima del teclado del iPhone */
+  position: fixed;
+  inset: auto 0 var(--teclado, 0px) 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - var(--teclado, 0px) - var(--s-6));
+  margin: 0;
+  padding: 0 0 var(--seguro-abajo);
+  border: 0;
+  border-top: var(--hairline);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--bg);
+  color: var(--ink);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.hoja[open] {
+  display: flex;
+  flex-direction: column;
+  animation: hoja-subir var(--dur) var(--ease);
+}
+
+@keyframes hoja-subir {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+.hoja::backdrop {
+  background: color-mix(in oklab, #000 35%, transparent);
+}
+
+/* Asa: se arrastra hacia abajo para cerrar (también hay botón Cerrar) */
+.hoja__asa {
+  flex-shrink: 0;
+  width: 100%;
+  height: 1.5rem;
+  cursor: grab;
+  touch-action: none;
+}
+
+.hoja__asa::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 4px;
+  margin: 0.6rem auto 0;
+  background: var(--line-strong);
+}
+
+/* Marco: cabecera fija, cuerpo con scroll y pie siempre visible */
+.hoja__marco {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.hoja__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: 0 var(--s-4) var(--s-3);
+}
+
+.hoja__cabecera--solo-cerrar {
+  justify-content: flex-end;
+  padding-bottom: 0;
+}
+
+.hoja__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--s-4) var(--s-4);
+}
+
+.hoja__pie,
+.hoja__acciones {
+  display: flex;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border-top: var(--hairline);
+  background: var(--bg);
+}
+
+.hoja__pie .btn {
+  flex: 1;
+}
+
+.hoja__acciones {
+  flex-wrap: wrap;
+}
+
+.hoja__acciones .btn {
+  flex: 1 1 calc(50% - var(--s-2));
+}
+
+.btn--peligro {
+  color: var(--accent);
+}
+
+/* Escritorio: panel a la derecha en vez de abajo */
+@media (min-width: 1024px) {
+  .hoja {
+    inset: 0 0 0 auto;
+    width: 28rem;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-top: 0;
+    border-left: var(--hairline);
+    border-radius: 0;
+  }
+
+  .hoja--pequena {
+    height: auto;
+    inset: auto var(--s-5) var(--s-5) auto;
+    border: var(--hairline);
+  }
+
+  .hoja__asa {
+    height: var(--s-4);
+    cursor: default;
+  }
+
+  .hoja__asa::before {
+    display: none;
+  }
+
+  @keyframes hoja-subir {
+    from {
+      transform: translateX(24px);
+      opacity: 0;
+    }
+  }
+}
+
+/* --- Detalle de una entrada --- */
+.detalle-entrada__tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tipo);
+}
+
+.detalle-entrada__titulo {
+  font-size: var(--fs-lg);
+  overflow-wrap: break-word;
+}
+
+.detalle-entrada__meta {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.detalle-entrada__nota {
+  padding: var(--s-3);
+  border-left: 2px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.atajos-mover {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+}
+
+/* ==========================================================================
+   Formulario
+   ========================================================================== */
+
+.form__fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.form__etiqueta {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.form__opcional {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* 16 px de letra: por debajo, el iPhone hace zoom al escribir */
+.campo input,
+.campo textarea {
+  width: 100%;
+  min-height: var(--toque);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.campo input:focus-visible,
+.campo textarea:focus-visible {
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+.campo textarea {
+  resize: vertical;
+}
+
+/* Selector de tipo: cuatro botones grandes con icono */
+.tipos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-2);
+  padding: 0;
+  border: 0;
+}
+
+.tipos legend {
+  margin-bottom: var(--s-1);
+  padding: 0;
+}
+
+.tipo-opcion {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 3.5rem;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.tipo-opcion .icon {
+  color: var(--tipo);
+}
+
+.tipo-opcion input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tipo-opcion:has(input:checked) {
+  border-color: var(--tipo);
+  box-shadow: inset 0 0 0 1px var(--tipo);
+  background: color-mix(in oklab, var(--tipo) 10%, var(--surface));
+  font-weight: 600;
+}
+
+.tipo-opcion:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.vista-previa {
+  padding: var(--s-3);
+  border: 1px dashed var(--line-strong);
+  font-size: var(--fs-sm);
+}
+
+.formato summary {
+  min-height: var(--toque);
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.formato__tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.formato__tabla th,
+.formato__tabla td {
+  padding: var(--s-2);
+  border-bottom: var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.formato__tabla th {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.formato__tabla td:first-child {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.formato__tabla ul {
+  padding-left: 1.1em;
 }

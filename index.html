@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <!-- viewport-fit=cover: ocupa también la zona del notch (luego se respeta con safe-area) -->
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="description" content="Agenda sencilla para el móvil: tareas, notas, exámenes y entregas.">
   <meta name="theme-color" content="#F3EEE3">
   <title>Hoy · Agenda</title>
@@ -53,7 +53,7 @@
 
     <main class="vistas" id="principal">
       <!-- HOY -->
-      <section class="vista" data-vista="hoy" aria-labelledby="t-hoy">
+      <section class="vista" data-vista="hoy" aria-labelledby="t-hoy" data-zona="hoy">
         <header class="vista__cabecera">
           <h1 id="t-hoy" tabindex="-1" data-saludo data-titulo-pagina="Hoy">Buenos días</h1>
           <p class="vista__subtitulo" data-fecha-hoy></p>
@@ -81,7 +81,7 @@
       </section>
 
       <!-- CALENDARIO -->
-      <section class="vista" data-vista="calendario" aria-labelledby="t-calendario" hidden>
+      <section class="vista" data-vista="calendario" aria-labelledby="t-calendario" data-zona="calendario" hidden>
         <header class="vista__cabecera">
           <h1 id="t-calendario" tabindex="-1">Calendario</h1>
           <p class="vista__subtitulo">Cada día se colorea según las tareas que completas.</p>
@@ -109,12 +109,12 @@
       </section>
 
       <!-- PRÓXIMOS -->
-      <section class="vista" data-vista="proximos" aria-labelledby="t-proximos" hidden>
+      <section class="vista" data-vista="proximos" aria-labelledby="t-proximos" data-zona="proximos" hidden>
         <header class="vista__cabecera">
           <h1 id="t-proximos" tabindex="-1">Próximos</h1>
           <p class="vista__subtitulo">Exámenes, entregas y tareas con fecha límite.</p>
         </header>
-        <p class="vacio">Nada pendiente por ahora.</p>
+        <div data-proximos></div>
       </section>
 
       <!-- AJUSTES -->
@@ -153,6 +153,152 @@
   <button class="fab" type="button" data-accion="nueva" aria-label="Nueva entrada">
     <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
   </button>
+
+  <!-- ======================================================================
+       Paneles inferiores (en escritorio, panel a la derecha)
+       ====================================================================== -->
+
+  <!-- Crear / editar -->
+  <dialog id="hoja-formulario" class="hoja" aria-labelledby="form-titulo" data-zona="formulario">
+    <div class="hoja__asa" aria-hidden="true"></div>
+    <form class="hoja__marco" novalidate>
+      <header class="hoja__cabecera">
+        <h2 id="form-titulo" data-form="titulo">Nueva entrada</h2>
+        <button class="btn btn--fantasma btn--icono" type="button" data-hoja="cerrar" aria-label="Cerrar">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg>
+        </button>
+      </header>
+
+      <div class="hoja__cuerpo">
+        <fieldset class="tipos">
+          <legend class="form__etiqueta">¿Qué es?</legend>
+          <label class="tipo-opcion tipo--tarea">
+            <input type="radio" name="tipo" value="tarea" checked>
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#square-check"></use></svg>
+            Tarea
+          </label>
+          <label class="tipo-opcion tipo--nota">
+            <input type="radio" name="tipo" value="nota">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#notebook-pen"></use></svg>
+            Nota
+          </label>
+          <label class="tipo-opcion tipo--entrega">
+            <input type="radio" name="tipo" value="entrega">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#package"></use></svg>
+            Entrega
+          </label>
+          <label class="tipo-opcion tipo--examen">
+            <input type="radio" name="tipo" value="examen">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#graduation-cap"></use></svg>
+            Examen
+          </label>
+        </fieldset>
+
+        <label class="campo">
+          <span class="form__etiqueta">Título</span>
+          <input name="titulo" type="text" required maxlength="120" autocomplete="off" enterkeyhint="done">
+        </label>
+
+        <div class="form__fila">
+          <label class="campo">
+            <span class="form__etiqueta">Día</span>
+            <input name="fecha" type="date" required>
+          </label>
+          <label class="campo">
+            <span class="form__etiqueta">Hora <span class="form__opcional">(opcional)</span></span>
+            <input name="hora" type="time">
+          </label>
+        </div>
+
+        <label class="campo" data-solo="tarea">
+          <span class="form__etiqueta">Fecha límite <span class="form__opcional">(opcional)</span></span>
+          <input name="limite" type="date">
+        </label>
+
+        <label class="campo">
+          <span class="form__etiqueta">Notas <span class="form__opcional">(opcional)</span></span>
+          <textarea name="texto" rows="3"></textarea>
+        </label>
+
+        <!-- Así se verá la nota (solo aparece si usas algún formato) -->
+        <div class="vista-previa prosa" data-form="vista-previa" aria-label="Así se verá la nota" hidden></div>
+
+        <details class="formato">
+          <summary>¿Cómo resaltar palabras o hacer listas?</summary>
+          <table class="formato__tabla">
+            <thead><tr><th scope="col">Si escribes…</th><th scope="col">Se ve así</th></tr></thead>
+            <tbody>
+              <tr><td>**importante**</td><td><strong>importante</strong></td></tr>
+              <tr><td>*repasar*</td><td><em>repasar</em></td></tr>
+              <tr><td>- pan<br>- leche</td><td><ul><li>pan</li><li>leche</li></ul></td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+
+      <footer class="hoja__pie">
+        <button class="btn" type="button" data-hoja="cerrar">Cancelar</button>
+        <button class="btn btn--primario" type="submit">Guardar</button>
+      </footer>
+    </form>
+    <div class="avisos" role="status" aria-live="polite"></div>
+  </dialog>
+
+  <!-- Detalle de una entrada con sus acciones -->
+  <dialog id="hoja-detalle" class="hoja" aria-labelledby="detalle-titulo" data-zona="detalle">
+    <div class="hoja__asa" aria-hidden="true"></div>
+    <div class="hoja__marco">
+      <header class="hoja__cabecera hoja__cabecera--solo-cerrar">
+        <button class="btn btn--fantasma btn--icono" type="button" data-hoja="cerrar" aria-label="Cerrar">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg>
+        </button>
+      </header>
+      <div class="hoja__cuerpo" data-detalle="contenido"></div>
+      <footer class="hoja__acciones">
+        <button class="btn btn--primario" type="button" data-detalle="hecha">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"></use></svg>
+          <span>Marcar como hecha</span>
+        </button>
+        <button class="btn" type="button" data-detalle="editar">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pencil"></use></svg>
+          Editar
+        </button>
+        <button class="btn" type="button" data-detalle="mover">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right-left"></use></svg>
+          Mover a…
+        </button>
+        <button class="btn btn--peligro" type="button" data-detalle="borrar">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#trash-2"></use></svg>
+          Borrar
+        </button>
+      </footer>
+    </div>
+    <div class="avisos" role="status" aria-live="polite"></div>
+  </dialog>
+
+  <!-- Mover a otro día -->
+  <dialog id="hoja-mover" class="hoja hoja--pequena" aria-labelledby="mover-titulo">
+    <div class="hoja__asa" aria-hidden="true"></div>
+    <form class="hoja__marco" novalidate>
+      <header class="hoja__cabecera">
+        <h2 id="mover-titulo">Mover a…</h2>
+        <button class="btn btn--fantasma btn--icono" type="button" data-hoja="cerrar" aria-label="Cerrar">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#x"></use></svg>
+        </button>
+      </header>
+      <div class="hoja__cuerpo">
+        <div class="atajos-mover" data-mover="atajos"></div>
+        <label class="campo">
+          <span class="form__etiqueta">Otro día</span>
+          <input name="fecha" type="date" required>
+        </label>
+      </div>
+      <footer class="hoja__pie">
+        <button class="btn" type="button" data-hoja="cerrar">Cancelar</button>
+        <button class="btn btn--primario" type="submit">Mover</button>
+      </footer>
+    </form>
+  </dialog>
 
   <div class="avisos" role="status" aria-live="polite"></div>
 

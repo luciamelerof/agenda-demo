@@ -128,3 +128,23 @@ export function saludo(nombre = '') {
 
   return nombre ? `${texto}, ${nombre}` : texto;
 }
+
+// -----------------------------------------------------------------------------
+// Foco
+// -----------------------------------------------------------------------------
+
+/**
+ * Vuelve a pintar partes de la página y devuelve el foco al mismo control
+ * (los marcados con data-foco, dentro de la misma zona data-zona).
+ * Así, marcar una tarea con el teclado no te saca de donde estabas.
+ */
+export function conservarFoco(repintar) {
+  const activo = document.activeElement;
+  const clave = activo?.dataset?.foco;
+  const zona = activo?.closest('[data-zona]')?.dataset.zona;
+
+  repintar();
+
+  if (!clave || !zona) return;
+  document.querySelector(`[data-zona="${zona}"] [data-foco="${CSS.escape(clave)}"]`)?.focus();
+}

@@ -17,10 +17,13 @@ const DIAS_AGENDA = 7;
  * @param {(iso: string, contenedor: HTMLElement) => boolean} ganchos.pintarDia
  *        rellena un día de la agenda; devuelve true si ha puesto algo
  * @param {(iso: string, boton: HTMLElement) => void} ganchos.decorarDiaTira  marcas en la tira
+ * @param {(contenedor: HTMLElement) => boolean} ganchos.pintarAtrasadas
+ *        lo pendiente de días anteriores; se muestra solo si la agenda empieza hoy
  */
 export function crearVistaHoy(raiz, {
   pintarDia = () => false,
   decorarDiaTira = () => {},
+  pintarAtrasadas = () => false,
 } = {}) {
   const el = {
     mes: raiz.querySelector('[data-tira="mes"]'),
@@ -79,6 +82,19 @@ export function crearVistaHoy(raiz, {
   // --- Agenda: un bloque por día ---
   function pintarAgenda(hoy) {
     const bloques = [];
+
+    // Lo que se quedó sin hacer en días anteriores, arriba del todo
+    if (seleccionado === hoy) {
+      const bloque = crear('section', 'agenda__dia agenda__dia--atrasadas');
+      const contenido = crear('div', 'agenda__contenido');
+      if (pintarAtrasadas(contenido)) {
+        const titulo = crear('h2', 'agenda__titulo');
+        titulo.append(crear('span', 'agenda__relativo', 'Sin hacer'), crear('span', 'agenda__fecha', 'de días anteriores'));
+        bloque.append(titulo, contenido);
+        bloques.push(bloque);
+      }
+    }
+
     for (let i = 0; i < DIAS_AGENDA; i++) {
       const iso = F.sumarDias(seleccionado, i);
       const bloque = crear('section', 'agenda__dia');
