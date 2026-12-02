@@ -58,15 +58,54 @@
           <h1 id="t-hoy" tabindex="-1" data-saludo data-titulo-pagina="Hoy">Buenos días</h1>
           <p class="vista__subtitulo" data-fecha-hoy></p>
         </header>
-        <p class="vacio">Aquí verás lo que tienes hoy y los próximos días.</p>
+
+        <!-- Tira semanal: se desliza con el dedo -->
+        <div class="tira">
+          <div class="tira__barra">
+            <p class="tira__mes" data-tira="mes" aria-live="polite"></p>
+            <div class="tira__botones">
+              <button class="btn btn--fantasma" type="button" data-tira="hoy" hidden>Hoy</button>
+              <button class="btn btn--fantasma btn--icono" type="button" data-tira="anterior" aria-label="Semana anterior">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-left"></use></svg>
+              </button>
+              <button class="btn btn--fantasma btn--icono" type="button" data-tira="siguiente" aria-label="Semana siguiente">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div class="tira__dias" data-tira="dias" role="group" aria-label="Elige un día"></div>
+        </div>
+
+        <!-- Agenda: 7 días desde el elegido -->
+        <div class="agenda" data-agenda></div>
       </section>
 
       <!-- CALENDARIO -->
       <section class="vista" data-vista="calendario" aria-labelledby="t-calendario" hidden>
         <header class="vista__cabecera">
           <h1 id="t-calendario" tabindex="-1">Calendario</h1>
+          <p class="vista__subtitulo">Cada día se colorea según las tareas que completas.</p>
         </header>
-        <p class="vacio">El mes se coloreará según las tareas que completes cada día.</p>
+
+        <div class="calendario" data-calendario>
+          <div class="mes-barra">
+            <h2 id="titulo-mes" class="mes-barra__titulo" data-mes="titulo" aria-live="polite"></h2>
+            <div class="mes-barra__botones">
+              <button class="btn btn--fantasma" type="button" data-mes="hoy" hidden>Hoy</button>
+              <button class="btn btn--fantasma btn--icono" type="button" data-mes="anterior" aria-label="Mes anterior">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-left"></use></svg>
+              </button>
+              <button class="btn btn--fantasma btn--icono" type="button" data-mes="siguiente" aria-label="Mes siguiente">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"></use></svg>
+              </button>
+            </div>
+          </div>
+          <!-- calendario.js pinta aquí la rejilla del mes -->
+          <div data-mes="rejilla"></div>
+        </div>
+
+        <!-- Lo que hay el día elegido -->
+        <section class="detalle" data-dia-detalle aria-live="polite"></section>
       </section>
 
       <!-- PRÓXIMOS -->
