@@ -1,0 +1,144 @@
+// widget.js — Vista compacta para el escritorio (Lively Wallpaper).
+//
+// Se configura con el propio enlace, porque Lively usa su navegador interno
+// y no comparte nada con Chrome:
+//   widget.html?lado=izquierda&ancho=420&tema=auto&fondo=1e2a38#sync=CODIGO
+//     lado   izquierda | derecha
+//     ancho  380-480 (px)
+//     tema   auto | claro | oscuro
+//     fondo  color en hexadecimal (sin #) para el resto de la pantalla
+//     #sync  código de sincronización (tras #: nunca se envía a ningún servidor)
+//
+// Reutiliza los mismos módulos que la agenda: no hay lógica ni estilos duplicados.
+
+import * as E from './entradas.js';
+import * as F from './fechas.js';
+import { crearCalendario } from './calendario.js';
+import { pintarEntradasDia, pintarMarcas, describirDia, pintarProximos } from './vista-entradas.js';
+import { pintarResumenDia, pintarEstadisticas, decorarDiaHeat, describirHeat } from './vista-resumen.js';
+import { cargarFestivos, decorarFestivo, pintarFestivo, describirFestivo } from './festivos.js';
+import { iniciarAnadidoRapido } from './anadido-rapido.js';
+import { iniciarAutomatica, usarCodigoDelEnlace, info as infoSync, alCambiar as alCambiarSync } from './sync.js';
+import { crear, conservarFoco } from './ui.js';
+
+// -----------------------------------------------------------------------------
+// Configuración desde el enlace
+// -----------------------------------------------------------------------------
+
+const parametros = new URLSearchParams(location.search);
+const raiz = document.documentElement;
+
+const lado = parametros.get('lado') === 'derecha' ? 'derecha' : 'izquierda';
+raiz.dataset.lado = lado;
+
+const ancho = Math.min(480, Math.max(380, Number(parametros.get('ancho')) || 420));
+raiz.style.setProperty('--widget-ancho', `${ancho}px`);
+
+const tema = { claro: 'light', oscuro: 'dark' }[parametros.get('tema')];
+if (tema) raiz.dataset.theme = tema;
+
+const fondo = parametros.get('fondo');
+if (/^[0-9a-f]{6}$/i.test(fondo ?? '')) raiz.style.setProperty('--widget-fondo', `#${fondo}`);
+
+const codigoSync = new URLSearchParams(location.hash.slice(1)).get('sync');
+
+// -----------------------------------------------------------------------------
+// Pintado
+// -----------------------------------------------------------------------------
+
+const el = {
+  dia: document.querySelector('[data-w="dia"]'),
+  tituloDia: document.querySelector('[data-w="titulo-dia"]'),
+  resumen: document.querySelector('[data-w="resumen"]'),
+  proximos: document.querySelector('[data-w="proximos"]'),
+  racha: document.querySelector('[data-w="racha"]'),
+  estadoSync: document.querySelector('[data-w="sync"]'),
+};
+
+let diaElegido = F.hoyISO();
+
+function pintarDia() {
+  const hoy = F.hoyISO();
+  el.tituloDia.textContent = diaElegido === hoy
+    ? 'Hoy'
+    : F.formatoLargo(diaElegido).replace(/ de \d{4}$/, '');
+  const contenido = crear('div');
+  pintarFestivo(diaElegido, contenido);
+  if (!pintarEntradasDia(diaElegido, contenido)) contenido.append(crear('p', 'agenda__vacio', 'Nada previsto.'));
+  el.dia.replaceChildren(contenido);
+}
+
+const calendario = crearCalendario(document.querySelector('[data-calendario]'), {
+  alSeleccionar: (iso) => {
+    diaElegido = iso;
+    pintarDia();
+  },
+  pintarCelda: pintarMarcas,
+  decorarDia: (iso, boton) => {
+    decorarFestivo(iso, boton);
+    decorarDiaHeat(iso, boton);
+  },
+  describirDia: (iso) => describirFestivo(iso) + describirDia(iso) + describirHeat(iso),
+});
+
+function pintarEstadoSync() {
+  const i = infoSync();
+  if (!i.activa) el.estadoSync.textContent = 'Solo en este equipo';
+  else if (i.sincronizando) el.estadoSync.textContent = 'Sincronizando…';
+  else if (!i.ultima) el.estadoSync.textContent = 'Sin conexión con la nube';
+  else el.estadoSync.textContent = 'Sincronizado';
+}
+
+function pintarTodo() {
+  conservarFoco(() => {
+    calendario.render();
+    pintarDia();
+    pintarResumenDia(el.resumen);
+    pintarProximos(el.proximos, { limite: 5 });
+    pintarEstadisticas(el.racha);
+  });
+  pintarEstadoSync();
+}
+
+E.suscribir(pintarTodo);
+alCambiarSync(pintarEstadoSync);
+pintarTodo();
+
+// -----------------------------------------------------------------------------
+// Interacción: marcar tareas y añadir rápido
+// -----------------------------------------------------------------------------
+
+document.addEventListener('change', (evento) => {
+  if (evento.target.dataset.accion !== 'alternar') return;
+  E.alternarHecha(evento.target.closest('[data-id]').dataset.id);
+});
+
+// En el widget no hay paneles: tocar una entrada abre la agenda completa
+document.addEventListener('click', (evento) => {
+  if (evento.target.closest('[data-accion="detalle"]')) window.open('./', '_blank', 'noopener');
+});
+
+iniciarAnadidoRapido(document.querySelector('[data-rapido]'), () => F.hoyISO());
+
+// -----------------------------------------------------------------------------
+// Datos externos y reloj
+// -----------------------------------------------------------------------------
+
+const anio = Number(F.hoyISO().slice(0, 4));
+cargarFestivos([anio, anio + 1]).then(pintarTodo);
+
+(async () => {
+  if (codigoSync) await usarCodigoDelEnlace(codigoSync);
+  iniciarAutomatica();
+  pintarEstadoSync();
+})();
+
+// Cambio de día: se comprueba cada minuto (es barato: no repinta si no cambia)
+let diaActual = F.hoyISO();
+setInterval(() => {
+  if (F.hoyISO() === diaActual) return;
+  diaActual = F.hoyISO();
+  diaElegido = diaActual;
+  calendario.irAHoy();
+  pintarTodo();
+}, 60_000);

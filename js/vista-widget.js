@@ -1,0 +1,58 @@
+// vista-widget.js — Ajustes → "Widget para el escritorio": prepara el enlace
+// que se pega en Lively Wallpaper. Todo se guarda EN el enlace (Lively no
+// comparte nada con este navegador).
+
+import { info as infoSync } from './sync.js';
+import { aviso } from './ui.js';
+
+export function iniciarVistaWidget(form) {
+  const salida = form.querySelector('[data-widget="enlace"]');
+  const valorAncho = form.querySelector('[data-widget="valor-ancho"]');
+  const casillaSync = form.elements.sync;
+  const notaSync = form.querySelector('[data-widget="nota-sync"]');
+  const vistaPrevia = form.querySelector('[data-widget="previa"]');
+
+  function enlace() {
+    const url = new URL('widget.html', location.href);
+    url.search = new URLSearchParams({
+      lado: form.elements.lado.value,
+      ancho: form.elements.ancho.value,
+      tema: form.elements.tema.value,
+      fondo: form.elements.fondo.value.replace('#', ''),
+    });
+    const sync = infoSync();
+    // El código va tras "#": el navegador nunca lo envía a ningún servidor
+    if (casillaSync.checked && sync.activa) url.hash = `sync=${sync.codigo}`;
+    return url.href;
+  }
+
+  function actualizar() {
+    const sync = infoSync();
+    // Sin sincronización la casilla se desactiva, pero se recuerda lo marcado
+    casillaSync.disabled = !sync.activa;
+    notaSync.textContent = sync.activa
+      ? 'El widget verá y guardará lo mismo que esta agenda.'
+      : sync.disponible
+        ? 'Activa antes la sincronización (más arriba) para que el widget tenga tus datos.'
+        : 'Sin sincronización, el widget tendrá su propia agenda aparte.';
+    valorAncho.textContent = `${form.elements.ancho.value} px`;
+    salida.value = enlace();
+    vistaPrevia.href = salida.value;
+  }
+
+  form.addEventListener('input', actualizar);
+  form.addEventListener('change', actualizar);
+  form.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    try {
+      await navigator.clipboard.writeText(salida.value);
+      aviso('Enlace copiado. Pégalo en Lively.');
+    } catch {
+      salida.select();
+      aviso('Selecciona el enlace y cópialo con Ctrl+C.', { error: true });
+    }
+  });
+
+  actualizar();
+  return { actualizar };
+}

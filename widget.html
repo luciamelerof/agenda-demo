@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Agenda · widget</title>
+
+  <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- Los mismos estilos que la agenda; widget.css solo coloca la columna -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/widget.css">
+</head>
+<body class="widget-fondo">
+  <aside class="widget" aria-label="Agenda">
+    <header class="widget__cabecera">
+      <p class="widget__marca">Agenda<span>.</span></p>
+      <span class="widget__sync" data-w="sync"></span>
+      <a class="btn btn--fantasma widget__abrir" href="./" target="_blank" rel="noopener">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"></use></svg>
+        Abrir agenda
+      </a>
+    </header>
+
+    <!-- Mes en miniatura con heatmap -->
+    <section class="widget__bloque calendario" data-calendario aria-label="Calendario del mes">
+      <div class="mes-barra">
+        <h2 id="titulo-mes" class="mes-barra__titulo" data-mes="titulo" aria-live="polite"></h2>
+        <div class="mes-barra__botones">
+          <button class="btn btn--fantasma" type="button" data-mes="hoy" hidden>Hoy</button>
+          <button class="btn btn--fantasma btn--icono" type="button" data-mes="anterior" aria-label="Mes anterior">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-left"></use></svg>
+          </button>
+          <button class="btn btn--fantasma btn--icono" type="button" data-mes="siguiente" aria-label="Mes siguiente">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"></use></svg>
+          </button>
+        </div>
+      </div>
+      <div data-mes="rejilla"></div>
+    </section>
+
+    <!-- Hoy (o el día elegido en el mes) -->
+    <section class="widget__bloque" aria-labelledby="w-dia">
+      <h2 id="w-dia" class="titulo-seccion" data-w="titulo-dia">Hoy</h2>
+      <div class="resumen-dia" data-w="resumen"></div>
+      <div data-w="dia"></div>
+      <form class="rapido" data-rapido novalidate>
+        <label class="visually-hidden" for="campo-rapido">Añadir escribiendo</label>
+        <div class="rapido__fila">
+          <input id="campo-rapido" class="rapido__campo" name="frase" type="text" autocomplete="off" placeholder="Añadir: «llamar al médico 9:00»">
+          <button class="btn btn--primario btn--icono" type="submit" aria-label="Añadir">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
+          </button>
+        </div>
+        <p class="propuesta" data-rapido="propuesta" aria-live="polite" hidden></p>
+      </form>
+    </section>
+
+    <section class="widget__bloque" aria-labelledby="w-proximos">
+      <h2 id="w-proximos" class="titulo-seccion">Próximos</h2>
+      <div data-w="proximos"></div>
+    </section>
+
+    <section class="widget__bloque" aria-labelledby="w-racha">
+      <h2 id="w-racha" class="titulo-seccion">Tu progreso</h2>
+      <div data-w="racha"></div>
+    </section>
+  </aside>
+
+  <div class="avisos" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+/* ==========================================================================
+   widget.css — Solo la COLOCACIÓN del widget para el escritorio.
+   Colores, tipografías y componentes vienen de variables/base/components.
+   ========================================================================== */
+
+:root {
+  --widget-ancho: 420px;
+  --widget-fondo: color-mix(in oklab, var(--ink) 85%, var(--accent)); /* se cambia con ?fondo= */
+
+  /* Fondo de escritorio: sin animaciones, para gastar lo mínimo */
+  --dur-fast: 0ms;
+  --dur: 0ms;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* El resto de la pantalla: color liso configurable (Lively sustituye el fondo
+   de Windows, así que no puede ser transparente) */
+.widget-fondo {
+  background: var(--widget-fondo);
+}
+
+/* La columna de la agenda, pegada a un lado */
+.widget {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  width: var(--widget-ancho);
+  padding: var(--s-5) var(--s-4) var(--s-6);
+  overflow-y: auto;
+  border-right: var(--hairline);
+  background: var(--bg);
+  color: var(--ink);
+  scrollbar-width: thin;
+}
+
+[data-lado="derecha"] .widget {
+  left: auto;
+  right: 0;
+  border-right: 0;
+  border-left: var(--hairline);
+}
+
+.widget__cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.widget__marca {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-variation-settings: "opsz" 72;
+}
+
+.widget__marca span {
+  color: var(--accent);
+}
+
+.widget__sync {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.widget__abrir {
+  margin-left: auto;
+  font-size: var(--fs-xs);
+}
+
+/* Mes en miniatura: celdas cuadradas pequeñas */
+.widget .mes-barra__titulo {
+  font-size: var(--fs-md);
+}
+
+.widget .dia-mes {
+  min-height: 2.75rem;
+  align-items: center;
+  padding: var(--s-1) 0;
+}
+
+.widget .dia-mes__num {
+  font-size: var(--fs-sm);
+}
+
+.widget .dia-mes__marcas {
+  justify-content: center;
+}
+
+.widget .mes__cabecera {
+  text-align: center;
+  padding-left: 0;
+}
+
+.widget .contador {
+  top: 2px;
+  right: 3px;
+  font-size: 0.6rem;
+}
+
+/* El resto de bloques, compactos */
+.widget .resumen-dia {
+  display: block;
+  margin-bottom: var(--s-3);
+}
+
+.widget .rapido {
+  margin: var(--s-3) 0 0;
+}
+
+.widget .entrada {
+  min-height: 3rem;
+}
+
+/* Avisos dentro de la columna, no en el centro de la pantalla */
+.avisos {
+  left: calc(var(--widget-ancho) / 2);
+  bottom: var(--s-5);
+}
+
+[data-lado="derecha"] .avisos {
+  left: auto;
+  right: calc(var(--widget-ancho) / 2);
+  transform: translateX(50%);
+}

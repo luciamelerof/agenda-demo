@@ -225,6 +225,18 @@ export async function unirse(codigoEscrito) {
   return sincronizar();
 }
 
+/**
+ * Usa el código que llega en el enlace del widget (#sync=...). Si ya es el
+ * mismo, no hace nada. No comprueba el servidor: la primera sincronización
+ * baja los datos y, si el código no existiera, simplemente crearía uno vacío.
+ */
+export async function usarCodigoDelEnlace(codigoEscrito) {
+  const codigo = normalizarCodigo(codigoEscrito ?? '');
+  if (!codigo || codigo === estado.codigo) return;
+  await prepararCodigo(codigo);
+  guardarEstado({ codigo, version: 0, ultima: null });
+}
+
 /** Deja de sincronizar en ESTE dispositivo (los datos se quedan aquí y en el servidor). */
 export function desactivar() {
   clave = null;

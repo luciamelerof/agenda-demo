@@ -1797,3 +1797,60 @@ a.btn {
   border-left: 3px solid var(--accent);
   font-size: var(--fs-sm);
 }
+
+/* ==========================================================================
+   Configurador del widget (Ajustes, solo escritorio)
+   ========================================================================== */
+
+.widget-config__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+}
+
+.widget-config__rango {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+  accent-color: var(--accent);
+}
+
+.widget-config__color {
+  width: var(--toque);
+  height: var(--toque);
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.widget-config__casilla {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--toque);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.widget-config__casilla input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--ink);
+}
+
+.widget-config__enlace {
+  width: 100%;
+  max-width: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+/* El widget es para el escritorio de Windows: en móvil y tablet no se muestra */
+@media (max-width: 1023px) {
+  .solo-escritorio {
+    display: none;
+  }
+}

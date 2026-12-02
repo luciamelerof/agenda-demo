@@ -12,6 +12,8 @@ import { crearPaleta } from './paleta.js';
 import { registrarServiceWorker, iniciarInstalar } from './instalar.js';
 import { iniciarAutomatica } from './sync.js';
 import { iniciarVistaSync } from './vista-sync.js';
+import { iniciarVistaWidget } from './vista-widget.js';
+import { alCambiar as alCambiarSync } from './sync.js';
 import { iniciarNavegacion } from './navegacion.js';
 import { iniciarSelectorTema, saludo, crear, aviso, conservarFoco } from './ui.js';
 import {
@@ -267,3 +269,7 @@ if (new URLSearchParams(location.search).get('accion') === 'nueva') {
 
 iniciarVistaSync(document.querySelector('[data-sync-zona]'));
 iniciarAutomatica();
+
+// Configurador del widget de escritorio (se actualiza si cambia la sincronización)
+const vistaWidget = iniciarVistaWidget(document.querySelector('[data-widget-form]'));
+alCambiarSync(() => vistaWidget.actualizar());

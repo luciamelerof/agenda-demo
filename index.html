@@ -259,6 +259,63 @@
           </div>
         </section>
 
+        <section class="solo-escritorio" aria-labelledby="t-widget">
+          <h2 id="t-widget" class="titulo-seccion ajustes__grupo">Widget para el escritorio</h2>
+          <form class="ajuste ajuste--bloque widget-config" data-widget-form novalidate>
+            <p class="ajuste__ayuda">Ten la agenda siempre a la vista en un lado del escritorio de Windows con la app gratuita <a href="https://www.rocksdanister.com/lively/" target="_blank" rel="noopener">Lively Wallpaper</a>. Elige cómo lo quieres, copia el enlace y pégalo en Lively.</p>
+
+            <div class="widget-config__fila">
+              <label class="ajuste__etiqueta" for="w-lado">Lado</label>
+              <select class="ajuste__campo" id="w-lado" name="lado">
+                <option value="izquierda">Izquierda</option>
+                <option value="derecha">Derecha</option>
+              </select>
+            </div>
+            <div class="widget-config__fila">
+              <label class="ajuste__etiqueta" for="w-ancho">Ancho <span class="cifra-mono" data-widget="valor-ancho"></span></label>
+              <input class="widget-config__rango" id="w-ancho" name="ancho" type="range" min="380" max="480" step="10" value="420">
+            </div>
+            <div class="widget-config__fila">
+              <label class="ajuste__etiqueta" for="w-tema">Tema</label>
+              <select class="ajuste__campo" id="w-tema" name="tema">
+                <option value="auto">Como Windows</option>
+                <option value="claro">Claro</option>
+                <option value="oscuro">Oscuro</option>
+              </select>
+            </div>
+            <div class="widget-config__fila">
+              <label class="ajuste__etiqueta" for="w-fondo">Color del resto del escritorio</label>
+              <input class="widget-config__color" id="w-fondo" name="fondo" type="color" value="#2b2a2e">
+            </div>
+            <div class="widget-config__fila">
+              <label class="widget-config__casilla">
+                <input type="checkbox" name="sync" checked>
+                Usar mis datos sincronizados
+              </label>
+              <p class="ajuste__ayuda" data-widget="nota-sync"></p>
+            </div>
+
+            <label class="ajuste__etiqueta" for="w-enlace">Enlace para Lively</label>
+            <input class="ajuste__campo widget-config__enlace" id="w-enlace" data-widget="enlace" type="text" readonly>
+            <div class="ajuste__botones">
+              <button class="btn btn--primario" type="submit">Copiar enlace</button>
+              <a class="btn" data-widget="previa" target="_blank" rel="noopener">Ver cómo queda</a>
+            </div>
+
+            <details class="formato">
+              <summary>Cómo ponerlo en Lively, paso a paso</summary>
+              <ol class="pasos-ios">
+                <li>Instala <strong>Lively Wallpaper</strong> desde la Microsoft Store (es gratis).</li>
+                <li>Abre Lively y pulsa <strong>+</strong> (Añadir fondo).</li>
+                <li>En «Introducir URL», pega el enlace y pulsa la flecha.</li>
+                <li>Cuando aparezca en la biblioteca, haz clic en él para ponerlo de fondo.</li>
+                <li>Para poder marcar tareas y escribir: en Lively, <strong>Configuración → Fondo de pantalla → Entrada</strong>, activa el ratón y el teclado.</li>
+              </ol>
+              <p class="ajuste__ayuda">El enlace incluye tu código de sincronización: no lo compartas.</p>
+            </details>
+          </form>
+        </section>
+
         <h2 class="titulo-seccion ajustes__grupo">Copia de seguridad</h2>
         <div class="ajuste ajuste--bloque">
           <p class="ajuste__ayuda">Tus datos se guardan solo en este dispositivo. Guarda una copia de vez en cuando por si se borra el navegador o cambias de móvil.</p>

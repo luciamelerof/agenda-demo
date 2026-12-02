@@ -9,17 +9,19 @@
 //
 // Al añadir o quitar archivos, actualiza ARCHIVOS_BASE y sube VERSION.
 
-const VERSION = 'agenda-demo-v2';
+const VERSION = 'agenda-demo-v3';
 const ESPERA_RED_MS = 4000;
 
 const ARCHIVOS_BASE = [
   './',
   'index.html',
+  'widget.html',
   'manifest.webmanifest',
   'css/variables.css',
   'css/base.css',
   'css/layout.css',
   'css/components.css',
+  'css/widget.css',
   'js/main.js',
   'js/ajustes.js',
   'js/almacenamiento.js',
@@ -50,6 +52,8 @@ const ARCHIVOS_BASE = [
   'js/vista-hoy.js',
   'js/vista-resumen.js',
   'js/vista-sync.js',
+  'js/vista-widget.js',
+  'js/widget.js',
   'assets/icons.svg',
   'assets/fonts/fraunces.woff2',
   'assets/fonts/instrument-sans.woff2',
