@@ -1,0 +1,301 @@
+/* ==========================================================================
+   components.css — Piezas reutilizables. Todas las zonas táctiles miden
+   como mínimo var(--toque) (44 px).
+   ========================================================================== */
+
+/* --- Botones --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--toque);
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+/* El hover solo en dispositivos con ratón (en el móvil se queda "pegado") */
+@media (hover: hover) {
+  .btn:hover {
+    border-color: var(--ink);
+  }
+}
+
+.btn:active {
+  transform: translate(1px, 1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primario {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media (hover: hover) {
+  .btn--primario:hover {
+    background: color-mix(in oklab, var(--accent) 85%, var(--ink));
+    border-color: color-mix(in oklab, var(--accent) 85%, var(--ink));
+  }
+}
+
+.btn--fantasma {
+  background: transparent;
+  border-color: transparent;
+}
+
+@media (hover: hover) {
+  .btn--fantasma:hover {
+    background: color-mix(in oklab, var(--ink) 7%, transparent);
+    border-color: transparent;
+  }
+}
+
+/* Botón cuadrado solo con icono (necesita aria-label) */
+.btn--icono {
+  width: var(--toque);
+  padding: 0;
+}
+
+/* --- Botón flotante: sello cuadrado con sombra dura --- */
+.fab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+
+.fab .icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  stroke-width: 2;
+}
+
+.fab:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+/* --- Navegación (abajo en móvil, a la izquierda en escritorio) --- */
+.nav__enlace {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--toque);
+  padding: var(--s-1);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.nav__enlace .icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+/* Sección actual: tinta y una raya de acento, como un marcapáginas */
+.nav__enlace[aria-current="page"] {
+  color: var(--ink);
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.nav__enlace:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (min-width: 1024px) {
+  .nav__enlace {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--s-3);
+    padding: var(--s-2) var(--s-3);
+    font-size: var(--fs-sm);
+  }
+
+  .nav__enlace .icon {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .nav__enlace[aria-current="page"] {
+    box-shadow: inset 2px 0 0 var(--accent);
+    background: color-mix(in oklab, var(--ink) 5%, transparent);
+  }
+
+  @media (hover: hover) {
+    .nav__enlace:hover {
+      color: var(--ink);
+    }
+  }
+}
+
+/* --- Control segmentado (p. ej. Tema: Auto | Claro | Oscuro) --- */
+.segmentado {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 2px;
+  background: var(--surface);
+}
+
+.segmentado button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: calc(var(--toque) - 6px);
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.segmentado button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* --- Título de sección editorial (HOY, PRÓXIMOS...) --- */
+.titulo-seccion {
+  padding-bottom: var(--s-2);
+  margin-bottom: var(--s-3);
+  border-bottom: var(--hairline);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* --- Tipos de entrada: cada uno define su color --- */
+.tipo--tarea   { --tipo: var(--tipo-tarea); }
+.tipo--nota    { --tipo: var(--tipo-nota); }
+.tipo--entrega { --tipo: var(--tipo-entrega); }
+.tipo--examen  { --tipo: var(--tipo-examen); }
+
+/* --- Ajustes: filas de etiqueta + control --- */
+.ajuste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3) 0;
+  border-bottom: var(--hairline);
+}
+
+.ajuste__etiqueta {
+  font-weight: 500;
+}
+
+.ajuste__ayuda {
+  width: 100%;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+/* --- Estado vacío --- */
+.vacio {
+  padding: var(--s-5) 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-variation-settings: "opsz" 36;
+  color: var(--ink-2);
+}
+
+/* --- Avisos breves (toasts), por encima de la barra inferior --- */
+.avisos {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-h) + var(--seguro-abajo) + var(--s-4));
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--s-4));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--fs-sm);
+  box-shadow: var(--shadow-paper);
+  pointer-events: auto;
+  animation: aparecer var(--dur) var(--ease);
+}
+
+.aviso--error {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.aviso__accion {
+  min-height: var(--toque);
+  padding: 0 var(--s-2);
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+@media (min-width: 1024px) {
+  .avisos {
+    bottom: var(--s-5);
+  }
+}
+
+/* --- Animación común: aparecer desde abajo --- */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.vista:not([hidden]) {
+  animation: aparecer var(--dur) var(--ease);
+}

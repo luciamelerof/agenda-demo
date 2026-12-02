@@ -2,30 +2,121 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <!-- viewport-fit=cover: ocupa también la zona del notch (luego se respeta con safe-area) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Agenda sencilla para el móvil: tareas, notas, exámenes y entregas.">
-  <title>Agenda</title>
-  <style>
-    /* Estilo provisional solo para la fase 1: se sustituye en la fase 2 */
-    body {
-      margin: 0;
-      min-height: 100dvh;
-      display: grid;
-      place-items: center;
-      padding: 1.5rem;
-      background: #F3EEE3;
-      color: #1E1A16;
-      font-family: Georgia, serif;
-      text-align: center;
-    }
-    h1 { font-weight: 400; }
-    span { color: #B3361E; }
-  </style>
+  <meta name="theme-color" content="#F3EEE3">
+  <title>Hoy · Agenda</title>
+
+  <!-- Aplica el tema guardado antes de pintar, para evitar un parpadeo -->
+  <script>
+    try {
+      const tema = localStorage.getItem('agenda-demo.tema');
+      if (tema === 'light' || tema === 'dark') document.documentElement.dataset.theme = tema;
+    } catch (e) {}
+  </script>
+
+  <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
-  <main>
-    <h1>Agenda<span>.</span></h1>
-    <p>Versión para todo el mundo, en construcción.</p>
-  </main>
+  <div class="app">
+    <!-- Navegación: abajo en el móvil, a la izquierda en escritorio -->
+    <nav class="nav" aria-label="Secciones">
+      <a class="nav__marca" href="#hoy">Agenda<span style="color: var(--accent)">.</span></a>
+      <a class="nav__enlace" href="#hoy" data-nav="hoy">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#house"></use></svg>
+        Hoy
+      </a>
+      <a class="nav__enlace" href="#calendario" data-nav="calendario">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar-days"></use></svg>
+        Calendario
+      </a>
+      <a class="nav__enlace" href="#proximos" data-nav="proximos">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#list-todo"></use></svg>
+        Próximos
+      </a>
+      <a class="nav__enlace" href="#ajustes" data-nav="ajustes">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#settings"></use></svg>
+        Ajustes
+      </a>
+      <button class="btn btn--primario nav__nueva" type="button" data-accion="nueva">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
+        Nueva entrada
+      </button>
+    </nav>
+
+    <main class="vistas" id="principal">
+      <!-- HOY -->
+      <section class="vista" data-vista="hoy" aria-labelledby="t-hoy">
+        <header class="vista__cabecera">
+          <h1 id="t-hoy" tabindex="-1" data-saludo data-titulo-pagina="Hoy">Buenos días</h1>
+          <p class="vista__subtitulo" data-fecha-hoy></p>
+        </header>
+        <p class="vacio">Aquí verás lo que tienes hoy y los próximos días.</p>
+      </section>
+
+      <!-- CALENDARIO -->
+      <section class="vista" data-vista="calendario" aria-labelledby="t-calendario" hidden>
+        <header class="vista__cabecera">
+          <h1 id="t-calendario" tabindex="-1">Calendario</h1>
+        </header>
+        <p class="vacio">El mes se coloreará según las tareas que completes cada día.</p>
+      </section>
+
+      <!-- PRÓXIMOS -->
+      <section class="vista" data-vista="proximos" aria-labelledby="t-proximos" hidden>
+        <header class="vista__cabecera">
+          <h1 id="t-proximos" tabindex="-1">Próximos</h1>
+          <p class="vista__subtitulo">Exámenes, entregas y tareas con fecha límite.</p>
+        </header>
+        <p class="vacio">Nada pendiente por ahora.</p>
+      </section>
+
+      <!-- AJUSTES -->
+      <section class="vista" data-vista="ajustes" aria-labelledby="t-ajustes" hidden>
+        <header class="vista__cabecera">
+          <h1 id="t-ajustes" tabindex="-1">Ajustes</h1>
+        </header>
+
+        <h2 class="titulo-seccion">Apariencia</h2>
+        <div class="ajuste">
+          <span class="ajuste__etiqueta" id="etiqueta-tema">Tema</span>
+          <div class="segmentado" role="group" aria-labelledby="etiqueta-tema" data-selector-tema>
+            <button type="button" data-tema="auto" aria-pressed="true">Auto</button>
+            <button type="button" data-tema="light" aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#sun"></use></svg>
+              Claro
+            </button>
+            <button type="button" data-tema="dark" aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#moon"></use></svg>
+              Oscuro
+            </button>
+          </div>
+          <p class="ajuste__ayuda">«Auto» usa el mismo modo que tu móvil u ordenador.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Columna de resumen (solo escritorio): progreso, próximos y racha en la fase 5 -->
+    <aside class="resumen-lateral" aria-label="Resumen">
+      <h2 class="titulo-seccion">Resumen</h2>
+      <p class="vacio">Tu progreso aparecerá aquí.</p>
+    </aside>
+  </div>
+
+  <!-- Botón flotante para crear (solo móvil y tablet) -->
+  <button class="fab" type="button" data-accion="nueva" aria-label="Nueva entrada">
+    <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
+  </button>
+
+  <div class="avisos" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
