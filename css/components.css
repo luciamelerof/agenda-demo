@@ -1302,3 +1302,177 @@
     display: none;
   }
 }
+
+/* ==========================================================================
+   Ajustes
+   ========================================================================== */
+
+.ajustes__grupo {
+  margin-top: var(--s-6);
+}
+
+.ajuste__campo {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+  min-height: var(--toque);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 16px; /* evita el zoom del iPhone */
+}
+
+.ajuste--bloque {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.ajuste__estado {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.ajuste__botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.ajustes__creditos {
+  margin-top: var(--s-7);
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.btn--peligro-relleno {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* --- Recordatorio de copia --- */
+.recordatorio {
+  margin-bottom: var(--s-5);
+  padding: var(--s-3) var(--s-4);
+  border: var(--hairline);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+}
+
+.recordatorio__texto {
+  font-size: var(--fs-sm);
+}
+
+.recordatorio__botones {
+  display: flex;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+
+/* ==========================================================================
+   Bienvenida (pantalla completa en el móvil, tarjeta centrada en escritorio)
+   ========================================================================== */
+
+.bienvenida {
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: var(--seguro-arriba) var(--seguro-der) var(--seguro-abajo) var(--seguro-izq);
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.bienvenida::backdrop {
+  background: var(--bg);
+}
+
+.bienvenida__marco {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--s-4) var(--s-5) var(--s-6);
+}
+
+.bienvenida__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bienvenida__indicador {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.bienvenida__paso {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-4);
+  max-width: 28rem;
+  margin: 0 auto;
+  width: 100%;
+  animation: aparecer var(--dur) var(--ease);
+}
+
+.bienvenida__paso[hidden] {
+  display: none;
+}
+
+.bienvenida__paso h2 {
+  font-size: var(--fs-xl);
+}
+
+.bienvenida__marca {
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  color: var(--ink-2);
+}
+
+.bienvenida__marca span {
+  color: var(--accent);
+}
+
+.bienvenida__privado {
+  display: flex;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+}
+
+.bienvenida__boton {
+  width: 100%;
+  min-height: 3.25rem;
+  font-size: var(--fs-base);
+}
+
+.bienvenida__opciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+@media (min-width: 640px) {
+  .bienvenida {
+    width: min(32rem, calc(100vw - 2rem));
+    height: auto;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    border: var(--hairline);
+    box-shadow: 4px 4px 0 color-mix(in oklab, #000 20%, transparent);
+  }
+
+  .bienvenida::backdrop {
+    background: color-mix(in oklab, #000 35%, transparent);
+  }
+
+  .bienvenida__paso {
+    min-height: 22rem;
+  }
+}

@@ -70,3 +70,33 @@ export function crearHoja(dialogo) {
     },
   };
 }
+
+// -----------------------------------------------------------------------------
+// Confirmación (en vez del confirm() del navegador, que en el móvil queda feo)
+// -----------------------------------------------------------------------------
+
+/**
+ * Pide confirmación en un panel pequeño. Devuelve una promesa con true/false.
+ * Usa el <dialog id="hoja-confirmar"> del HTML.
+ * @param {{ titulo: string, texto: string, aceptar: string, peligro?: boolean }} opciones
+ */
+export function confirmar({ titulo, texto, aceptar, peligro = false }) {
+  const dialogo = document.querySelector('#hoja-confirmar');
+  dialogo.querySelector('[data-confirmar="titulo"]').textContent = titulo;
+  dialogo.querySelector('[data-confirmar="texto"]').textContent = texto;
+  const botonAceptar = dialogo.querySelector('[data-confirmar="aceptar"]');
+  botonAceptar.textContent = aceptar;
+  botonAceptar.classList.toggle('btn--peligro-relleno', peligro);
+
+  if (!dialogo.dataset.preparado) {
+    crearHoja(dialogo);
+    botonAceptar.addEventListener('click', () => dialogo.close('si'));
+    dialogo.dataset.preparado = 'si';
+  }
+
+  dialogo.returnValue = '';
+  dialogo.showModal();
+  return new Promise((resolver) => {
+    dialogo.addEventListener('close', () => resolver(dialogo.returnValue === 'si'), { once: true });
+  });
+}

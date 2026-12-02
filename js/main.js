@@ -2,6 +2,9 @@
 
 import * as E from './entradas.js';
 import * as F from './fechas.js';
+import * as A from './ajustes.js';
+import { iniciarAjustes, pintarRecordatorioCopia } from './vista-ajustes.js';
+import { mostrarBienvenidaSiHaceFalta } from './bienvenida.js';
 import { iniciarNavegacion } from './navegacion.js';
 import { iniciarSelectorTema, saludo, crear, aviso, conservarFoco } from './ui.js';
 import {
@@ -22,7 +25,7 @@ iniciarSelectorTema(document.querySelector('[data-selector-tema]'));
 // -----------------------------------------------------------------------------
 
 function pintarCabeceraHoy() {
-  document.querySelector('[data-saludo]').textContent = saludo();
+  document.querySelector('[data-saludo]').textContent = saludo(A.leer('nombre'));
   document.querySelector('[data-fecha-hoy]').textContent = F.formatoLargo(F.hoyISO());
 }
 pintarCabeceraHoy();
@@ -113,8 +116,21 @@ function fechaParaNueva() {
 // Cuando cambian las entradas, se repinta todo lo que las muestra
 // -----------------------------------------------------------------------------
 
+const vistaAjustes = iniciarAjustes(document.querySelector('[data-vista="ajustes"]'));
+const zonaRecordatorio = document.querySelector('[data-recordatorio]');
+pintarRecordatorioCopia(zonaRecordatorio);
+
+// Al cambiar un ajuste (nombre, última copia...) se actualiza lo que depende de él
+A.suscribir(() => {
+  pintarCabeceraHoy();
+  vistaAjustes.pintar();
+  pintarRecordatorioCopia(zonaRecordatorio);
+});
+
 function repintarTodo() {
   conservarFoco(() => {
+    vistaAjustes.pintar();
+    pintarRecordatorioCopia(zonaRecordatorio);
     vistaHoy.render();
     calendario.render();
     pintarDetalleDia(calendario.seleccionado);
@@ -173,3 +189,9 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) comprobarCambioDeDia();
 });
 
+
+// -----------------------------------------------------------------------------
+// Primera visita
+// -----------------------------------------------------------------------------
+
+mostrarBienvenidaSiHaceFalta(document.querySelector('#bienvenida'));

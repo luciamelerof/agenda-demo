@@ -59,6 +59,9 @@
           <p class="vista__subtitulo" data-fecha-hoy></p>
         </header>
 
+        <!-- Aviso de copia de seguridad (solo si hace más de 30 días) -->
+        <div class="recordatorio" data-recordatorio role="region" aria-label="Recordatorio" hidden></div>
+
         <!-- Progreso de hoy: "Hoy has completado 3 de 5 tareas" -->
         <div class="resumen-dia" data-resumen-hoy></div>
 
@@ -127,12 +130,19 @@
       </section>
 
       <!-- AJUSTES -->
-      <section class="vista" data-vista="ajustes" aria-labelledby="t-ajustes" hidden>
+      <section class="vista" data-vista="ajustes" aria-labelledby="t-ajustes" data-zona="ajustes" hidden>
         <header class="vista__cabecera">
           <h1 id="t-ajustes" tabindex="-1">Ajustes</h1>
         </header>
 
-        <h2 class="titulo-seccion">Apariencia</h2>
+        <h2 class="titulo-seccion">Tú</h2>
+        <div class="ajuste">
+          <label class="ajuste__etiqueta" for="ajuste-nombre">Tu nombre</label>
+          <input class="ajuste__campo" id="ajuste-nombre" name="nombre" type="text" maxlength="40"
+                 autocomplete="given-name" enterkeyhint="done" placeholder="Para saludarte">
+        </div>
+
+        <h2 class="titulo-seccion ajustes__grupo">Apariencia</h2>
         <div class="ajuste">
           <span class="ajuste__etiqueta" id="etiqueta-tema">Tema</span>
           <div class="segmentado" role="group" aria-labelledby="etiqueta-tema" data-selector-tema>
@@ -148,6 +158,42 @@
           </div>
           <p class="ajuste__ayuda">«Auto» usa el mismo modo que tu móvil u ordenador.</p>
         </div>
+
+        <h2 class="titulo-seccion ajustes__grupo">Copia de seguridad</h2>
+        <div class="ajuste ajuste--bloque">
+          <p class="ajuste__ayuda">Tus datos se guardan solo en este dispositivo. Guarda una copia de vez en cuando por si se borra el navegador o cambias de móvil.</p>
+          <p class="ajuste__estado" data-ajustes="ultima-copia"></p>
+          <div class="ajuste__botones">
+            <button class="btn btn--primario" type="button" data-ajustes="guardar">
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"></use></svg>
+              Guardar copia
+            </button>
+            <button class="btn" type="button" data-ajustes="enviar" hidden>
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#share-2"></use></svg>
+              Enviar a otro dispositivo
+            </button>
+            <button class="btn" type="button" data-ajustes="restaurar">
+              <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#upload"></use></svg>
+              Restaurar una copia
+            </button>
+            <input type="file" accept="application/json,.json" data-ajustes="archivo" hidden>
+          </div>
+        </div>
+
+        <h2 class="titulo-seccion ajustes__grupo">Tus datos</h2>
+        <div class="ajuste" data-ajustes="fila-ejemplos" hidden>
+          <span class="ajuste__etiqueta">Entradas de ejemplo</span>
+          <button class="btn" type="button" data-ajustes="borrar-ejemplos">Borrar ejemplos</button>
+        </div>
+        <div class="ajuste">
+          <span class="ajuste__etiqueta">Empezar de cero</span>
+          <button class="btn btn--peligro" type="button" data-ajustes="borrar-todo">
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#trash-2"></use></svg>
+            Borrar todo
+          </button>
+        </div>
+
+        <p class="ajustes__creditos">Agenda · versión de demostración hecha por Lucía Melero.</p>
       </section>
     </main>
 
@@ -316,6 +362,61 @@
         <button class="btn" type="button" data-hoja="cerrar">Cancelar</button>
         <button class="btn btn--primario" type="submit">Mover</button>
       </footer>
+    </form>
+  </dialog>
+
+  <!-- Confirmación (borrar todo, restaurar copia) -->
+  <dialog id="hoja-confirmar" class="hoja hoja--pequena" aria-labelledby="confirmar-titulo">
+    <div class="hoja__asa" aria-hidden="true"></div>
+    <div class="hoja__marco">
+      <div class="hoja__cuerpo">
+        <h2 id="confirmar-titulo" data-confirmar="titulo"></h2>
+        <p data-confirmar="texto"></p>
+      </div>
+      <footer class="hoja__pie">
+        <button class="btn" type="button" data-hoja="cerrar">Cancelar</button>
+        <button class="btn btn--primario" type="button" data-confirmar="aceptar">Aceptar</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Bienvenida: solo la primera vez -->
+  <dialog id="bienvenida" class="bienvenida" aria-labelledby="bienvenida-1">
+    <form class="bienvenida__marco" novalidate>
+      <header class="bienvenida__cabecera">
+        <span class="bienvenida__indicador cifra-mono" data-bienvenida="indicador"></span>
+        <button class="btn btn--fantasma" type="button" data-bienvenida="saltar">Saltar</button>
+      </header>
+
+      <section class="bienvenida__paso" data-paso>
+        <p class="bienvenida__marca" aria-hidden="true">Agenda<span>.</span></p>
+        <h2 id="bienvenida-1" tabindex="-1">Tu agenda, en tu móvil.</h2>
+        <p>Apunta tareas, exámenes y entregas, y mira cómo se colorea tu calendario a medida que las completas.</p>
+        <p class="bienvenida__privado">
+          <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#smartphone"></use></svg>
+          Tus datos se guardan solo en este dispositivo. Nadie más los ve.
+        </p>
+        <button class="btn btn--primario bienvenida__boton" type="button" data-bienvenida="siguiente">Empezar</button>
+      </section>
+
+      <section class="bienvenida__paso" data-paso hidden>
+        <h2 tabindex="-1">¿Cómo te llamas?</h2>
+        <p>Es para saludarte. Puedes dejarlo en blanco.</p>
+        <label class="campo">
+          <span class="visually-hidden">Tu nombre</span>
+          <input name="nombre" type="text" maxlength="40" autocomplete="given-name" enterkeyhint="next" placeholder="Tu nombre">
+        </label>
+        <button class="btn btn--primario bienvenida__boton" type="button" data-bienvenida="siguiente">Siguiente</button>
+      </section>
+
+      <section class="bienvenida__paso" data-paso hidden>
+        <h2 tabindex="-1">¿Cómo empezamos?</h2>
+        <p>Con ejemplos verás cómo funciona todo. Los puedes borrar cuando quieras desde Ajustes.</p>
+        <div class="bienvenida__opciones">
+          <button class="btn btn--primario bienvenida__boton" type="button" data-bienvenida="ejemplos">Con ejemplos</button>
+          <button class="btn bienvenida__boton" type="button" data-bienvenida="vacia">Agenda vacía</button>
+        </div>
+      </section>
     </form>
   </dialog>
 

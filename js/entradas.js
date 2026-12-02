@@ -202,6 +202,38 @@ export function restaurar(id) {
   guardarYAvisar();
 }
 
+/** Crea varias entradas de golpe (guardando una sola vez). */
+export function crearVarias(lista) {
+  const momento = ahora();
+  for (const datos of lista) {
+    entradas.push(normalizar({ ...datos, id: generarId(), creada: momento, actualizada: momento }));
+  }
+  guardarYAvisar();
+}
+
+export function hayEjemplos() {
+  return visibles().some((e) => e.ejemplo);
+}
+
+/** Borra (marca como borradas) las entradas de ejemplo. */
+export function borrarEjemplos() {
+  const momento = ahora();
+  entradas = entradas.map((e) => (e.ejemplo && !e.borrada ? { ...e, borrada: true, actualizada: momento } : e));
+  guardarYAvisar();
+}
+
+/** Borra todas las entradas (marcadas como borradas, para que se sincronice). */
+export function borrarTodo() {
+  const momento = ahora();
+  entradas = entradas.map((e) => (e.borrada ? e : { ...e, borrada: true, actualizada: momento }));
+  guardarYAvisar();
+}
+
+/** Todas las entradas tal cual se guardan (para la copia de seguridad). */
+export function paraCopia() {
+  return [...entradas];
+}
+
 /** Sustituye todo (al restaurar una copia de seguridad). */
 export function reemplazarTodas(nuevas) {
   entradas = [...nuevas];
