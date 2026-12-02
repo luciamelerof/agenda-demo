@@ -1755,3 +1755,45 @@ a.btn {
 .pasos-ios li + li {
   margin-top: var(--s-1);
 }
+
+/* ==========================================================================
+   Sincronizar dispositivos
+   ========================================================================== */
+
+.sync {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.sync__unirse {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: 100%;
+  margin-top: var(--s-3);
+  padding-top: var(--s-3);
+  border-top: var(--hairline);
+}
+
+.sync__campo {
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.sync__codigo {
+  padding: var(--s-2) var(--s-3);
+  border: 1px dashed var(--line-strong);
+  background: var(--surface);
+  font-size: var(--fs-md);
+  letter-spacing: 0.06em;
+  word-break: break-all;
+}
+
+.sync__aviso {
+  padding-left: var(--s-3);
+  border-left: 3px solid var(--accent);
+  font-size: var(--fs-sm);
+}

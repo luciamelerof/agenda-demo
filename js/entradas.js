@@ -29,7 +29,8 @@ function avisar(cambio = {}) {
   suscriptores.forEach((f) => f(cambio));
 }
 
-function guardarYAvisar() {
+/** @param {object} cambio  datos extra para los suscriptores (p. ej. { origen: 'sync' }) */
+function guardarYAvisar(cambio = {}) {
   try {
     guardarEntradas(entradas);
   } catch (error) {
@@ -37,7 +38,7 @@ function guardarYAvisar() {
     avisar({ error: 'No se han podido guardar los cambios en este dispositivo.' });
     return;
   }
-  avisar();
+  avisar(cambio);
 }
 
 alCambiarEnOtraPestana((nuevas) => {
@@ -296,10 +297,13 @@ export function paraCopia() {
   return [...entradas];
 }
 
-/** Sustituye todo (al restaurar una copia de seguridad). */
-export function reemplazarTodas(nuevas) {
+/**
+ * Sustituye todo: al restaurar una copia o al recibir la sincronización.
+ * @param {{ origen?: string }} opciones  origen 'sync' evita volver a sincronizar en bucle
+ */
+export function reemplazarTodas(nuevas, { origen } = {}) {
   entradas = [...nuevas];
-  guardarYAvisar();
+  guardarYAvisar({ origen });
 }
 
 /** Limpia los campos según el tipo, para no guardar datos que no aplican. */

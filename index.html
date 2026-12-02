@@ -223,6 +223,42 @@
           <p class="ajuste__ayuda">«Importar» sirve con el archivo de calendario de Moodle, Google, Outlook… Si importas el mismo dos veces, no se duplica nada.</p>
         </div>
 
+        <section data-sync-seccion hidden aria-labelledby="t-sync">
+          <h2 id="t-sync" class="titulo-seccion ajustes__grupo">Sincronizar dispositivos</h2>
+          <div class="ajuste ajuste--bloque" data-sync-zona>
+            <!-- Sin sincronizar -->
+            <div class="sync" data-sync="apagada">
+              <p class="ajuste__ayuda">Ten la misma agenda en el móvil y en el ordenador. No necesitas cuenta: te daremos un código para escribirlo en tus otros dispositivos. Tus datos viajan cifrados y nadie más puede leerlos.</p>
+              <button class="btn btn--primario" type="button" data-sync="activar">
+                <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#cloud"></use></svg>
+                Activar sincronización
+              </button>
+              <form class="sync__unirse" data-sync="form-unirse" novalidate>
+                <label class="ajuste__etiqueta" for="sync-codigo">¿Ya la usas en otro dispositivo? Escribe su código:</label>
+                <div class="ajuste__botones">
+                  <input class="ajuste__campo sync__campo" id="sync-codigo" name="codigo" type="text" autocomplete="off"
+                         autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKMN-PQRS-TVWX">
+                  <button class="btn" type="submit">Unirme</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Sincronizando -->
+            <div class="sync" data-sync="encendida" hidden>
+              <p class="ajuste__ayuda">Tu código de sincronización. Escríbelo en tus otros dispositivos (Ajustes → Sincronizar dispositivos).</p>
+              <p class="sync__codigo cifra-mono" data-sync="codigo" aria-live="polite"></p>
+              <div class="ajuste__botones">
+                <button class="btn" type="button" data-sync="mostrar" aria-pressed="false">Mostrar</button>
+                <button class="btn" type="button" data-sync="copiar">Copiar código</button>
+                <button class="btn" type="button" data-sync="ahora">Sincronizar ahora</button>
+              </div>
+              <p class="sync__aviso">Guarda el código en un lugar seguro. Si lo pierdes, nadie puede recuperar los datos sincronizados.</p>
+              <p class="ajuste__estado" data-sync="estado" aria-live="polite"></p>
+              <button class="btn btn--fantasma btn--peligro" type="button" data-sync="desactivar">Dejar de sincronizar en este dispositivo</button>
+            </div>
+          </div>
+        </section>
+
         <h2 class="titulo-seccion ajustes__grupo">Copia de seguridad</h2>
         <div class="ajuste ajuste--bloque">
           <p class="ajuste__ayuda">Tus datos se guardan solo en este dispositivo. Guarda una copia de vez en cuando por si se borra el navegador o cambias de móvil.</p>

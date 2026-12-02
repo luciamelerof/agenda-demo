@@ -10,6 +10,8 @@ import * as GH from './github-actividad.js';
 import { iniciarAnadidoRapido } from './anadido-rapido.js';
 import { crearPaleta } from './paleta.js';
 import { registrarServiceWorker, iniciarInstalar } from './instalar.js';
+import { iniciarAutomatica } from './sync.js';
+import { iniciarVistaSync } from './vista-sync.js';
 import { iniciarNavegacion } from './navegacion.js';
 import { iniciarSelectorTema, saludo, crear, aviso, conservarFoco } from './ui.js';
 import {
@@ -258,3 +260,10 @@ if (new URLSearchParams(location.search).get('accion') === 'nueva') {
   history.replaceState(null, '', location.pathname + location.hash);
   formulario.abrir({ fecha: F.hoyISO() });
 }
+
+// -----------------------------------------------------------------------------
+// Sincronización entre dispositivos (si está configurada en config.js)
+// -----------------------------------------------------------------------------
+
+iniciarVistaSync(document.querySelector('[data-sync-zona]'));
+iniciarAutomatica();
