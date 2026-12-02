@@ -8,6 +8,14 @@
   <meta name="theme-color" content="#F3EEE3">
   <title>Hoy · Agenda</title>
 
+  <!-- App instalable (PWA) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/pwa/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/pwa/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Agenda">
+  <meta name="mobile-web-app-capable" content="yes">
+
   <!-- Aplica el tema guardado antes de pintar, para evitar un parpadeo -->
   <script>
     try {
@@ -175,6 +183,19 @@
             </button>
           </div>
           <p class="ajuste__ayuda">«Auto» usa el mismo modo que tu móvil u ordenador.</p>
+        </div>
+
+        <h2 class="titulo-seccion ajustes__grupo">Instalar en el móvil</h2>
+        <div class="ajuste ajuste--bloque" data-instalar-zona>
+          <p class="ajuste__ayuda" data-instalar="texto"></p>
+          <button class="btn btn--primario" type="button" data-instalar="boton" hidden>
+            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#smartphone"></use></svg>
+            Instalar
+          </button>
+          <ol class="pasos-ios" data-instalar="ios" hidden>
+            <li>Pulsa el botón <strong>Compartir</strong> (el cuadrado con una flecha hacia arriba).</li>
+            <li>Elige <strong>Añadir a pantalla de inicio</strong> y pulsa <strong>Añadir</strong>.</li>
+          </ol>
         </div>
 
         <h2 class="titulo-seccion ajustes__grupo">Calendario</h2>

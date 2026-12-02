@@ -1745,3 +1745,13 @@ a.btn {
     padding-inline: var(--s-3);
   }
 }
+
+/* Pasos para instalar en iPhone */
+.pasos-ios {
+  padding-left: 1.3em;
+  font-size: var(--fs-sm);
+}
+
+.pasos-ios li + li {
+  margin-top: var(--s-1);
+}

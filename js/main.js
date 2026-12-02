@@ -9,6 +9,7 @@ import { cargarFestivos, decorarFestivo, pintarFestivo, describirFestivo } from 
 import * as GH from './github-actividad.js';
 import { iniciarAnadidoRapido } from './anadido-rapido.js';
 import { crearPaleta } from './paleta.js';
+import { registrarServiceWorker, iniciarInstalar } from './instalar.js';
 import { iniciarNavegacion } from './navegacion.js';
 import { iniciarSelectorTema, saludo, crear, aviso, conservarFoco } from './ui.js';
 import {
@@ -241,3 +242,19 @@ if (GH.activa()) GH.cargarActividad().then(repintarTodo);
 // -----------------------------------------------------------------------------
 
 mostrarBienvenidaSiHaceFalta(document.querySelector('#bienvenida'));
+
+// -----------------------------------------------------------------------------
+// App instalable y sin conexión
+// -----------------------------------------------------------------------------
+
+registrarServiceWorker();
+iniciarInstalar(document.querySelector('[data-instalar-zona]'));
+
+window.addEventListener('offline', () => aviso('Sin conexión. Puedes seguir usando la agenda con normalidad.'));
+window.addEventListener('online', () => aviso('Conexión recuperada.'));
+
+// Acceso directo "Nueva entrada" del icono de la app (mantener pulsado)
+if (new URLSearchParams(location.search).get('accion') === 'nueva') {
+  history.replaceState(null, '', location.pathname + location.hash);
+  formulario.abrir({ fecha: F.hoyISO() });
+}
