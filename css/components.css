@@ -695,7 +695,7 @@
 }
 
 .entrada.es-hecha {
-  opacity: 0.75;
+  background: transparent; /* "apagada", sin bajar la opacidad (rompería el contraste AA) */
 }
 
 .insignia {
@@ -1154,4 +1154,151 @@
 
 .formato__tabla ul {
   padding-left: 1.1em;
+}
+
+/* ==========================================================================
+   Progreso: resumen del día, racha, semana y heatmap
+   ========================================================================== */
+
+.resumen-dia {
+  margin-bottom: var(--s-5);
+}
+
+.resumen-dia__cifras {
+  font-size: var(--fs-md);
+}
+
+.resumen-dia__cifras strong {
+  font-weight: 500;
+}
+
+.resumen-dia__animo {
+  margin-top: var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-variation-settings: "opsz" 24;
+  color: var(--ink-2);
+}
+
+/* Barra: una casilla por tarea, como tachar en una lista */
+.progreso {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin-top: var(--s-2);
+}
+
+.progreso__casilla {
+  flex: 1;
+  border: 1px solid var(--line-strong);
+}
+
+.progreso__casilla--hecha {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.progreso--continuo {
+  position: relative;
+  border: 1px solid var(--line-strong);
+}
+
+.progreso__relleno {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+}
+
+/* Cifras de racha y semana */
+.cifras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.cifras__fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.cifras dd {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-1);
+  margin: 0;
+}
+
+.cifra {
+  font-size: var(--fs-lg);
+  line-height: 1;
+}
+
+.cifras__unidad {
+  min-width: 3.5em;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.progreso-calendario {
+  margin-top: var(--s-6);
+}
+
+/* --- Heatmap: el fondo del día se tiñe según las tareas hechas --- */
+.dia-mes {
+  position: relative;
+}
+
+.dia-mes[data-heat="1"] { background: var(--heat-1); }
+.dia-mes[data-heat="2"] { background: var(--heat-2); }
+.dia-mes[data-heat="3"] { background: var(--heat-3); }
+.dia-mes[data-heat="4"] { background: var(--heat-4); }
+
+.contador {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 0.625rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+@media (min-width: 640px) {
+  .contador {
+    top: var(--s-2);
+    right: var(--s-2);
+    font-size: var(--fs-xs);
+  }
+}
+
+.cal-pie {
+  margin-top: var(--s-2);
+}
+
+.leyenda-heat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.leyenda-heat__caja {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: var(--hairline);
+}
+
+/* Columna derecha en escritorio: secciones separadas */
+.resumen-lateral section + section {
+  margin-top: var(--s-6);
+}
+
+/* En escritorio el progreso ya está en la columna derecha: no se repite */
+@media (min-width: 1024px) {
+  .vista .resumen-dia,
+  .progreso-calendario {
+    display: none;
+  }
 }

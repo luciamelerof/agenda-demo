@@ -4,6 +4,9 @@ import * as E from './entradas.js';
 import * as F from './fechas.js';
 import { iniciarNavegacion } from './navegacion.js';
 import { iniciarSelectorTema, saludo, crear, aviso, conservarFoco } from './ui.js';
+import {
+  pintarResumenDia, pintarEstadisticas, decorarDiaHeat, describirHeat, pintarLeyenda,
+} from './vista-resumen.js';
 import { crearVistaHoy } from './vista-hoy.js';
 import { crearCalendario } from './calendario.js';
 import { crearFormulario } from './formulario.js';
@@ -44,12 +47,32 @@ function pintarDetalleDia(iso) {
 const calendario = crearCalendario(document.querySelector('[data-calendario]'), {
   alSeleccionar: pintarDetalleDia,
   pintarCelda: pintarMarcas,
-  describirDia,
+  decorarDia: decorarDiaHeat,
+  describirDia: (iso) => describirDia(iso) + describirHeat(iso),
 });
+pintarLeyenda(document.querySelector('[data-leyenda]'));
 pintarDetalleDia(calendario.seleccionado);
 
 const zonaProximos = document.querySelector('[data-proximos]');
-pintarProximos(zonaProximos);
+
+// Progreso: en "Hoy", en "Calendario" y, en escritorio, en la columna derecha
+const zonasProgreso = {
+  resumenHoy: document.querySelector('[data-resumen-hoy]'),
+  estadisticas: document.querySelector('[data-estadisticas]'),
+  resumenLateral: document.querySelector('[data-resumen-lateral]'),
+  proximosLateral: document.querySelector('[data-proximos-lateral]'),
+  estadisticasLateral: document.querySelector('[data-estadisticas-lateral]'),
+};
+
+function pintarProgresoYProximos() {
+  pintarProximos(zonaProximos);
+  pintarResumenDia(zonasProgreso.resumenHoy);
+  pintarEstadisticas(zonasProgreso.estadisticas);
+  pintarResumenDia(zonasProgreso.resumenLateral);
+  pintarProximos(zonasProgreso.proximosLateral, { limite: 4 });
+  pintarEstadisticas(zonasProgreso.estadisticasLateral);
+}
+pintarProgresoYProximos();
 
 let seccionActual = 'hoy';
 iniciarNavegacion({
@@ -95,7 +118,7 @@ function repintarTodo() {
     vistaHoy.render();
     calendario.render();
     pintarDetalleDia(calendario.seleccionado);
-    pintarProximos(zonaProximos);
+    pintarProgresoYProximos();
     detalle.refrescar();
   });
 }

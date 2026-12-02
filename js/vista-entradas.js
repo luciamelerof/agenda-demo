@@ -111,9 +111,10 @@ export function describirDia(iso) {
 // Próximos
 // -----------------------------------------------------------------------------
 
-export function pintarProximos(contenedor) {
+/** @param {{ limite?: number }} opciones  limite: cuántos mostrar como mucho */
+export function pintarProximos(contenedor, { limite = Infinity } = {}) {
   const hoy = F.hoyISO();
-  const lista = E.proximas(hoy);
+  const lista = E.proximas(hoy).slice(0, limite);
 
   if (lista.length === 0) {
     contenedor.replaceChildren(crear('p', 'vacio', 'Nada pendiente por ahora.'));

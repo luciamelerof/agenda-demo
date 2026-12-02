@@ -59,6 +59,9 @@
           <p class="vista__subtitulo" data-fecha-hoy></p>
         </header>
 
+        <!-- Progreso de hoy: "Hoy has completado 3 de 5 tareas" -->
+        <div class="resumen-dia" data-resumen-hoy></div>
+
         <!-- Tira semanal: se desliza con el dedo -->
         <div class="tira">
           <div class="tira__barra">
@@ -102,7 +105,13 @@
           </div>
           <!-- calendario.js pinta aquí la rejilla del mes -->
           <div data-mes="rejilla"></div>
+          <div class="cal-pie" data-leyenda></div>
         </div>
+
+        <section class="progreso-calendario" aria-labelledby="t-progreso">
+          <h2 id="t-progreso" class="titulo-seccion">Tu progreso</h2>
+          <div data-estadisticas></div>
+        </section>
 
         <!-- Lo que hay el día elegido -->
         <section class="detalle" data-dia-detalle aria-live="polite"></section>
@@ -143,9 +152,19 @@
     </main>
 
     <!-- Columna de resumen (solo escritorio): progreso, próximos y racha en la fase 5 -->
-    <aside class="resumen-lateral" aria-label="Resumen">
-      <h2 class="titulo-seccion">Resumen</h2>
-      <p class="vacio">Tu progreso aparecerá aquí.</p>
+    <aside class="resumen-lateral" aria-label="Resumen" data-zona="lateral">
+      <section aria-labelledby="t-lat-hoy">
+        <h2 id="t-lat-hoy" class="titulo-seccion">Hoy</h2>
+        <div class="resumen-dia" data-resumen-lateral></div>
+      </section>
+      <section aria-labelledby="t-lat-proximos">
+        <h2 id="t-lat-proximos" class="titulo-seccion">Próximos</h2>
+        <div data-proximos-lateral></div>
+      </section>
+      <section aria-labelledby="t-lat-progreso">
+        <h2 id="t-lat-progreso" class="titulo-seccion">Tu progreso</h2>
+        <div data-estadisticas-lateral></div>
+      </section>
     </aside>
   </div>
 
