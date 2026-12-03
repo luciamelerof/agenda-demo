@@ -10,6 +10,8 @@
 //   · título de 500 caracteres → se recorta a 200
 //   · título con HTML → se guarda como texto literal
 //   · datos que no se descifran → "¿El código es correcto?", sin subir nada
+//   · version del servidor que no es un entero ≥ 0 → error legible, sin subir nada
+//   · mezcla: actualizada no válida pierde; otro formato ISO se normaliza y compara bien
 //
 // Cómo se ejecuta (desde la raíz del proyecto, Node 20 o superior, sin dependencias):
 //   node tests/prueba-sync.mjs
@@ -79,10 +81,10 @@ function informar(nombre, fallo) {
   console.log(`${fallo ? '❌' : '✅'} ${nombre}${fallo ? ` → ${fallo}` : ''}`);
 }
 
-async function escenario(nombre, objetoRemoto, comprobar) {
-  E.reemplazarTodas([LOCAL], { origen: 'sync' });
+async function escenario(nombre, objetoRemoto, comprobar, { locales = [LOCAL], version = 5 } = {}) {
+  E.reemplazarTodas(locales, { origen: 'sync' });
   await S.usarCodigoDelEnlace(CODIGO);
-  respuestaGET = { datos: await cifrar(objetoRemoto), version: 5 };
+  respuestaGET = { datos: await cifrar(objetoRemoto), version };
   puts = [];
   avisos.length = 0;
   let fallo;
@@ -150,6 +152,38 @@ await escenario('Título con HTML se guarda como texto literal', { entradas: [en
     const e = locales.find((x) => x.id === 'r-xss');
     if (!e || e.titulo !== XSS) return 'no llegó intacto';
   });
+
+// version del servidor que no es un entero ≥ 0 → error controlado, 0 subidas
+for (const version of ['abc', -1, 1.5, null]) {
+  await escenario(`version ${JSON.stringify(version)} del servidor → error, sin subir`, { entradas: [entrada('r-1')] },
+    ({ resultado, puts, locales }) => {
+      if (resultado.ok) return 'debería fallar';
+      if (!/dañados/.test(resultado.mensaje)) return `mensaje: ${resultado.mensaje}`;
+      if (puts.length) return 'se llamó a subir()';
+      if (locales.length !== 1) return 'cambió lo local';
+    }, { version });
+}
+
+// Mezcla: una actualizada no válida pierde siempre; otro formato ISO se compara bien
+const LOCAL_V = entrada('comun', { titulo: 'local', actualizada: '2026-12-02T11:00:00.000Z' });
+await escenario('actualizada "zzz" en el remoto → 1970, gana la versión local válida',
+  { entradas: [entrada('comun', { titulo: 'remota', actualizada: 'zzz' })] },
+  ({ resultado, locales }) => {
+    if (!resultado.ok) return `no ok: ${resultado.mensaje}`;
+    const e = locales.find((x) => x.id === 'comun');
+    if (e?.titulo !== 'local') return `ganó: ${e?.titulo}`;
+  }, { locales: [LOCAL_V] });
+
+// 09:00-03:00 = 12:00Z, más reciente que 11:00Z. Comparando el texto sin normalizar
+// ('…T09' < '…T11') ganaría la local por error.
+await escenario('actualizada "2026-12-02T09:00:00-03:00" en el remoto → se normaliza y gana (es más reciente)',
+  { entradas: [entrada('comun', { titulo: 'remota', actualizada: '2026-12-02T09:00:00-03:00' })] },
+  ({ resultado, locales }) => {
+    if (!resultado.ok) return `no ok: ${resultado.mensaje}`;
+    const e = locales.find((x) => x.id === 'comun');
+    if (e?.titulo !== 'remota') return `ganó: ${e?.titulo}`;
+    if (e.actualizada !== '2026-12-02T12:00:00.000Z') return `sin normalizar: ${e.actualizada}`;
+  }, { locales: [LOCAL_V] });
 
 // Código incorrecto: sigue saliendo el mensaje de siempre
 E.reemplazarTodas([LOCAL], { origen: 'sync' });

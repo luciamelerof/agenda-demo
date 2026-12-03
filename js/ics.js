@@ -5,7 +5,7 @@
 //   · leerEventosICS: lee un .ics (de Moodle, Google, Outlook...) para importarlo
 // (Copiado de la agenda personal, con el enlace de Google añadido.)
 
-import { ZONA } from './fechas.js';
+import { ZONA, esFechaReal, esHoraValida } from './fechas.js';
 
 // -----------------------------------------------------------------------------
 // Exportar
@@ -169,11 +169,15 @@ const fmtHora = new Intl.DateTimeFormat('es-ES', { timeZone: ZONA, hour: '2-digi
  *   20261204            → día completo
  *   20261204T225900Z    → UTC, se pasa a Madrid
  *   20261204T225900     → hora local (se asume Madrid)
+ * Devuelve null si la fecha no existe (20261345) o la hora no vale (2599):
+ * se comprueba ANTES de usar Date.UTC, que si no "desborda" en silencio a otro día.
  */
 function interpretarFecha(valor) {
   const m = valor.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
   if (!m) return null;
   const [, a, mes, d, h, min, , z] = m;
+  if (!esFechaReal(`${a}-${mes}-${d}`)) return null;
+  if (h && !esHoraValida(`${h}:${min}`)) return null;
   if (!h) return { fecha: `${a}-${mes}-${d}`, hora: null };
   if (!z) return { fecha: `${a}-${mes}-${d}`, hora: `${h}:${min}` };
   const instante = new Date(Date.UTC(+a, +mes - 1, +d, +h, +min));
@@ -181,8 +185,9 @@ function interpretarFecha(valor) {
 }
 
 /**
- * Lee el texto de un .ics y devuelve sus eventos:
- * [{ uid, titulo, fecha, hora, descripcion, categorias }]
+ * Lee el texto de un .ics y devuelve
+ * { eventos: [{ uid, titulo, fecha, hora, descripcion, categorias }], saltados }
+ * `saltados` cuenta las citas que no se pueden importar (fecha no válida o sin título).
  */
 export function leerEventosICS(texto) {
   // Las líneas largas vienen partidas: una línea que empieza por espacio continúa la anterior
@@ -205,7 +210,7 @@ export function leerEventosICS(texto) {
     }
   }
 
-  return eventos
+  const leidos = eventos
     .map((e) => {
       const inicio = e.DTSTART && interpretarFecha(e.DTSTART.trim());
       if (!inicio || !e.SUMMARY) return null;
@@ -221,6 +226,7 @@ export function leerEventosICS(texto) {
       };
     })
     .filter(Boolean);
+  return { eventos: leidos, saltados: eventos.length - leidos.length };
 }
 
 /**

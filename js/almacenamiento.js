@@ -6,12 +6,12 @@
 //   · al borrar, la entrada no desaparece: se marca `borrada: true`
 //     (así el borrado también llega a los otros dispositivos).
 
+import { esFechaReal, esHoraValida } from './fechas.js';
+
 const CLAVE = 'agenda-demo.datos';
 const VERSION = 1;
 
 const TIPOS_VALIDOS = ['tarea', 'nota', 'entrega', 'examen'];
-const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
-const RE_HORA = /^\d{2}:\d{2}$/;
 
 let problemaAlCargar = null;
 
@@ -100,34 +100,64 @@ export async function leerCopia(archivo) {
   return validas;
 }
 
-/** Se queda solo con las entradas bien formadas y limpia sus campos. */
+// Instante ISO con zona (Z o ±HH:MM). Sin zona, Date.parse usaría la hora del
+// dispositivo y el mismo texto daría instantes distintos en cada móvil.
+const RE_INSTANTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+// Lo más antiguo posible: una entrada sin fecha de cambio válida nunca gana una mezcla
+const NUNCA = '1970-01-01T00:00:00.000Z';
+
+/** Instante válido normalizado ('…T…Z', siempre el mismo formato para comparar), o null. */
+function instanteNormalizado(valor) {
+  if (typeof valor !== 'string' || !RE_INSTANTE.test(valor) || !esFechaReal(valor.slice(0, 10))) return null;
+  const ms = Date.parse(valor);
+  // Aquí sí toISOString: es un instante (no un día) y se guarda siempre en UTC
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+}
+
+/**
+ * Se queda con las entradas que se pueden mostrar y REPARA el resto de campos.
+ * Solo se descarta una entrada si le falta id, tipo, título o una fecha real.
+ * Si hay ids repetidos, se queda la cambiada más recientemente.
+ * (Se usa con los datos locales, las copias y la sincronización.)
+ */
 export function validarEntradas(lista) {
   if (!Array.isArray(lista)) return [];
   const ahora = new Date().toISOString();
 
-  return lista
+  const limpias = lista
     .filter((e) =>
       e &&
-      typeof e.id === 'string' &&
+      typeof e.id === 'string' && e.id.length > 0 &&
       TIPOS_VALIDOS.includes(e.tipo) &&
       typeof e.titulo === 'string' &&
-      RE_FECHA.test(e.fecha))
-    .map((e) => ({
-      id: e.id,
-      tipo: e.tipo,
-      titulo: e.titulo.slice(0, 200),
-      fecha: e.fecha,
-      hora: RE_HORA.test(e.hora) ? e.hora : null,
-      limite: RE_FECHA.test(e.limite) ? e.limite : null,
-      texto: typeof e.texto === 'string' ? e.texto : '',
-      // Día en que se marcó como hecha (o null). Es lo que colorea el calendario
-      completadaEn: RE_FECHA.test(e.completadaEn) ? e.completadaEn : null,
-      borrada: e.borrada === true,
-      ejemplo: e.ejemplo === true, // entradas de ejemplo de la bienvenida
-      // Entradas importadas de otro calendario: de dónde vienen y su id original
-      origen: typeof e.origen === 'string' ? e.origen : null,
-      uidExterno: typeof e.uidExterno === 'string' ? e.uidExterno : null,
-      creada: typeof e.creada === 'string' ? e.creada : ahora,
-      actualizada: typeof e.actualizada === 'string' ? e.actualizada : ahora,
-    }));
+      esFechaReal(e.fecha))
+    .map((e) => {
+      const actualizada = instanteNormalizado(e.actualizada);
+      return {
+        id: e.id,
+        tipo: e.tipo,
+        titulo: e.titulo.slice(0, 200),
+        fecha: e.fecha,
+        hora: esHoraValida(e.hora) ? e.hora : null,
+        limite: esFechaReal(e.limite) ? e.limite : null,
+        texto: typeof e.texto === 'string' ? e.texto : '',
+        // Día en que se marcó como hecha (o null). Es lo que colorea el calendario
+        completadaEn: esFechaReal(e.completadaEn) ? e.completadaEn : null,
+        borrada: e.borrada === true,
+        ejemplo: e.ejemplo === true, // entradas de ejemplo de la bienvenida
+        // Entradas importadas de otro calendario: de dónde vienen y su id original
+        origen: typeof e.origen === 'string' ? e.origen : null,
+        uidExterno: typeof e.uidExterno === 'string' ? e.uidExterno : null,
+        creada: instanteNormalizado(e.creada) ?? actualizada ?? ahora,
+        actualizada: actualizada ?? NUNCA,
+      };
+    });
+
+  // Ids repetidos: gana la más reciente (el Map conserva el orden de la primera aparición)
+  const porId = new Map();
+  for (const e of limpias) {
+    const previa = porId.get(e.id);
+    if (!previa || e.actualizada > previa.actualizada) porId.set(e.id, e);
+  }
+  return [...porId.values()];
 }

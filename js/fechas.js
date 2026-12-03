@@ -32,12 +32,20 @@ export function hoyISO() {
   return fmtHoy.format(new Date());
 }
 
-/** true si es una fecha real en formato 'AAAA-MM-DD' (31/02 no vale). */
-export function esISO(texto) {
+/**
+ * true si es una fecha real en formato 'AAAA-MM-DD' (31/02 o 13/45 no valen).
+ * Se comprueba en UTC: así el resultado no depende de la zona horaria del dispositivo.
+ */
+export function esFechaReal(texto) {
   if (typeof texto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
   const [anio, mes, dia] = texto.split('-').map(Number);
   const fecha = new Date(Date.UTC(anio, mes - 1, dia));
   return fecha.getUTCFullYear() === anio && fecha.getUTCMonth() === mes - 1 && fecha.getUTCDate() === dia;
+}
+
+/** true si es una hora 'HH:MM' de 00:00 a 23:59. */
+export function esHoraValida(texto) {
+  return typeof texto === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(texto);
 }
 
 // Día elegido en esta pestaña: sobrevive a una recarga, pero no a cerrar la pestaña
@@ -46,7 +54,7 @@ const CLAVE_DIA = 'agenda-demo.diaElegido';
 export function leerDiaElegido() {
   try {
     const dia = sessionStorage.getItem(CLAVE_DIA);
-    return esISO(dia) ? dia : hoyISO();
+    return esFechaReal(dia) ? dia : hoyISO();
   } catch {
     return hoyISO();
   }

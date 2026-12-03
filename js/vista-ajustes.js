@@ -116,9 +116,13 @@ export function iniciarAjustes(raiz, { alCambiarExternos = () => {} } = {}) {
     const archivo = inputCalendario.files[0];
     inputCalendario.value = '';
     if (!archivo) return;
-    const eventos = leerEventosICS(await archivo.text());
+    const { eventos, saltados } = leerEventosICS(await archivo.text());
+    // Citas con fecha imposible (2026-13-45) o sin título: no se importan, pero se avisa
+    const textoSaltados = saltados
+      ? ` ${saltados === 1 ? '1 cita no se ha importado' : `${saltados} citas no se han importado`} (fecha no válida o sin título).`
+      : '';
     if (eventos.length === 0) {
-      aviso('No hemos encontrado citas en ese archivo.', { error: true });
+      aviso(`No hemos encontrado citas que se puedan importar en ese archivo.${textoSaltados}`, { error: true });
       return;
     }
     const { nuevas, actualizadas } = E.importarExternas(eventos.map((ev) => ({
@@ -127,9 +131,9 @@ export function iniciarAjustes(raiz, { alCambiarExternos = () => {} } = {}) {
       // Algunos calendarios (Moodle) mandan HTML: se queda solo el texto
       descripcion: ev.descripcion.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1000),
     })), 'calendario');
-    aviso(nuevas || actualizadas
+    aviso((nuevas || actualizadas
       ? `Importado: ${nuevas} ${nuevas === 1 ? 'nueva' : 'nuevas'}, ${actualizadas} ${actualizadas === 1 ? 'actualizada' : 'actualizadas'}.`
-      : 'Ya tenías todo eso en la agenda.');
+      : 'Ya tenías todo eso en la agenda.') + textoSaltados);
   });
 
   // --- Actividad de GitHub (opcional) ---

@@ -121,7 +121,12 @@ async function bajar() {
   const respuesta = await fetch(`${SERVIDOR_SYNC}/agenda/${idRemoto}`, { cache: 'no-store' });
   if (respuesta.status === 404) return { entradas: [], version: 0 };
   if (!respuesta.ok) throw new Error(`El servidor respondió ${respuesta.status}`);
-  const { datos, version } = await respuesta.json();
+  const cuerpo = await respuesta.json().catch(() => null);
+  const { datos, version } = cuerpo ?? {};
+  // La versión decide si hay conflicto al subir: si no es un entero ≥ 0, no se sigue
+  if (typeof datos !== 'string' || !Number.isInteger(version) || version < 0) {
+    throw new Error('Los datos sincronizados están dañados. No se ha cambiado nada.');
+  }
   let objeto;
   try {
     objeto = await descifrar(datos);
