@@ -19,7 +19,7 @@ import { pintarResumenDia, pintarEstadisticas, decorarDiaHeat, describirHeat } f
 import { cargarFestivos, decorarFestivo, pintarFestivo, describirFestivo } from './festivos.js';
 import { iniciarAnadidoRapido } from './anadido-rapido.js';
 import { iniciarAutomatica, sincronizar, usarCodigoDelEnlace, info as infoSync, alCambiar as alCambiarSync } from './sync.js';
-import { crear, conservarFoco, aviso } from './ui.js';
+import { crear, conservarFoco, aviso, icono } from './ui.js';
 import { problemaDeCarga, pedirAlmacenamientoPersistente } from './almacenamiento.js';
 
 // -----------------------------------------------------------------------------
@@ -70,6 +70,18 @@ function pintarDia() {
   const contenido = crear('div');
   pintarFestivo(diaElegido, contenido);
   if (!pintarEntradasDia(diaElegido, contenido)) contenido.append(crear('p', 'agenda__vacio', 'Nada previsto.'));
+  // Cada entrada lleva su botón de borrar (con «Deshacer» durante unos segundos)
+  contenido.querySelectorAll('.entrada[data-id]').forEach((tarjeta) => {
+    const titulo = tarjeta.querySelector('.entrada__titulo')?.textContent ?? '';
+    const boton = crear('button', 'btn btn--fantasma btn--icono entrada__borrar');
+    boton.type = 'button';
+    boton.dataset.accion = 'borrar';
+    boton.dataset.foco = `borrar:${tarjeta.dataset.id}`;
+    boton.setAttribute('aria-label', `Borrar: ${titulo}`);
+    boton.title = 'Borrar';
+    boton.append(icono('trash-2'));
+    tarjeta.append(boton);
+  });
   el.dia.replaceChildren(contenido);
 }
 
@@ -143,6 +155,17 @@ document.addEventListener('change', (evento) => {
 
 // En el widget no hay paneles: tocar una entrada abre la agenda completa
 document.addEventListener('click', (evento) => {
+  const borrar = evento.target.closest('[data-accion="borrar"]');
+  if (borrar) {
+    const tarjeta = borrar.closest('[data-id]');
+    const entrada = E.borrar(tarjeta.dataset.id);
+    if (entrada) {
+      // El foco pasa al campo de añadir (el botón acaba de desaparecer)
+      document.querySelector('#campo-rapido')?.focus({ preventScroll: true });
+      aviso(`«${entrada.titulo}» borrada.`, { accion: 'Deshacer', alPulsar: () => E.restaurar(entrada.id) });
+    }
+    return;
+  }
   if (evento.target.closest('[data-accion="detalle"]')) window.open('./', '_blank', 'noopener');
 });
 

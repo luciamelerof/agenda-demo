@@ -265,6 +265,19 @@ body {
   display: none;
 }
 
+/* Botón de borrar en cada entrada: discreto hasta que pasas el ratón */
+.widget .entrada__borrar {
+  flex: none;
+  width: 2.25rem;
+  min-height: 2.25rem;
+  color: var(--ink-2);
+}
+
+.widget .entrada__borrar:hover,
+.widget .entrada__borrar:focus-visible {
+  color: var(--accent);
+}
+
 /* "Tu progreso" se entiende sin título: ahorra una línea */
 .widget__bloque--racha .titulo-seccion {
   position: absolute;
