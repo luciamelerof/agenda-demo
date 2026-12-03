@@ -1,5 +1,6 @@
 // bienvenida.js — Tres pantallas la primera vez que se abre la agenda.
-// Se puede saltar en cualquier momento. No vuelve a salir.
+// Sale una sola vez: se da por vista nada más abrirse, aunque se cierre la
+// pestaña a medias. "Saltar" lleva a Ajustes para poner el nombre allí.
 
 import * as A from './ajustes.js';
 import * as E from './entradas.js';
@@ -29,28 +30,50 @@ export function mostrarBienvenidaSiHaceFalta(dialogo) {
 
   function terminar({ conEjemplos = false } = {}) {
     const nombre = campoNombre.value.trim();
-    A.cambiar({ bienvenidaVista: true, ...(nombre && { nombre }) });
+    if (nombre) A.cambiar({ nombre });
     if (conEjemplos) E.crearVarias(entradasDeEjemplo(hoyISO()));
     dialogo.close();
+  }
+
+  // Saltar: se cierra y lleva al campo del nombre en Ajustes
+  function irAlNombre() {
+    const enfocar = () => {
+      const campo = document.querySelector('#ajuste-nombre');
+      campo?.scrollIntoView({ block: 'center' });
+      campo?.focus({ preventScroll: true });
+    };
+    if (location.hash === '#ajustes') return enfocar();
+    // Tras cambiar de sección (que pone el foco en el título), el foco va al campo
+    window.addEventListener('hashchange', () => setTimeout(enfocar), { once: true });
+    location.hash = 'ajustes';
+  }
+
+  function saltar() {
+    terminar();
+    irAlNombre();
   }
 
   dialogo.addEventListener('click', (evento) => {
     const accion = evento.target.closest('[data-bienvenida]')?.dataset.bienvenida;
     if (accion === 'siguiente') ir(Math.min(actual + 1, pasos.length - 1));
-    if (accion === 'saltar' || accion === 'vacia') terminar();
+    if (accion === 'saltar') saltar();
+    if (accion === 'vacia') terminar();
     if (accion === 'ejemplos') terminar({ conEjemplos: true });
   });
 
   dialogo.querySelector('form').addEventListener('submit', (evento) => {
     evento.preventDefault(); // Enter en el campo del nombre = Siguiente
-    ir(actual + 1);
+    ir(Math.min(actual + 1, pasos.length - 1));
   });
 
-  // Esc también cuenta como "Saltar"
+  // Esc o el botón Atrás del móvil también cuentan como "Saltar"
   dialogo.addEventListener('cancel', () => {
-    A.cambiar({ bienvenidaVista: true });
+    terminar();
+    irAlNombre();
   });
 
+  // Se marca como vista ya: aunque se recargue o se cierre, no vuelve a salir
+  A.cambiar({ bienvenidaVista: true });
   dialogo.showModal();
   ir(0);
 }
