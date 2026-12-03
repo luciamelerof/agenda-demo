@@ -14,7 +14,8 @@ const estaInstalada = () => matchMedia('(display-mode: standalone)').matches || 
 
 export function registrarServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.register('sw.js').catch((error) => {
+  // Scope explícito: solo /agenda-demo/, nunca la raíz del dominio (ahí vive otra web)
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((error) => {
     console.warn('No se pudo activar el modo sin conexión:', error);
   });
 }

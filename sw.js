@@ -9,7 +9,7 @@
 //
 // Al añadir o quitar archivos, actualiza ARCHIVOS_BASE y sube VERSION.
 
-const VERSION = 'agenda-demo-v16';
+const VERSION = 'agenda-demo-v17';
 const ESPERA_RED_MS = 4000;
 
 const ARCHIVOS_BASE = [
@@ -65,6 +65,8 @@ const ARCHIVOS_BASE = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
+  'icons/icon-maskable.svg',
+  'icons/icon-mono.svg',
   'icons/apple-touch-icon.png',
   'data/festivos/2026.json',
   'data/festivos/2027.json',
