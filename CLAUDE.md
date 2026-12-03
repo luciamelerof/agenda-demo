@@ -46,7 +46,7 @@ Usa las capacidades de ECC (planificación, tests, revisión y escaneo de seguri
 
 ## Estado del proyecto
 (Actualiza esta sección al final de cada tarea, con mi permiso.)
-- Fase actual: 2 · Usabilidad y modelo de datos v2. Fase 1 cerrada el 2026-12-03 (auditoría en verde, commit 87386f1).
+- Fase actual: 2 · Usabilidad (sin cambio de esquema; decidido el 2026-12-03). Fase 1 cerrada el 2026-12-03 (auditoría en verde, commit 87386f1). Orden de la fase: U4/U5 (revisar qué falta) → U1 → U2 → U3 → U6 → prueba con un usuario no técnico.
 - Hoja de ruta: docs/ROADMAP.md
 - Última versión de la caché del SW: agenda-demo-v21 (revisado el 2026-12-03, commit b4d2c52).
 - Funcionalidades terminadas: vistas Hoy, Calendario (heatmap, racha), Próximos (cuenta atrás de exámenes y entregas) y Ajustes; entradas de 4 tipos (tarea, nota, entrega, examen) con crear, editar, completar, mover y borrar con Deshacer; notas con Markdown seguro; añadir escribiendo en lenguaje natural y Ctrl+K; festivos por comunidad (2026 y 2027); exportar a .ics y a Google Calendar; importar .ics; copias de seguridad en JSON con validación y copia de datos dañados; actividad de GitHub opcional; sincronización cifrada opcional (AES-GCM + PBKDF2, Cloudflare Worker + D1 en servidor/); widget para Lively (widget.html) con tema claro/oscuro y borrado con Deshacer; PWA instalable y sin conexión; guía en PDF; iconos y exportador de PNG; despliegue con GitHub Actions.
