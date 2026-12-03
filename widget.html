@@ -44,10 +44,11 @@
     </section>
 
     <!-- Hoy (o el día elegido en el mes) -->
-    <section class="widget__bloque" aria-labelledby="w-dia">
+    <section class="widget__bloque widget__bloque--dia" aria-labelledby="w-dia">
       <h2 id="w-dia" class="titulo-seccion" data-w="titulo-dia">Hoy</h2>
       <div class="resumen-dia" data-w="resumen"></div>
-      <div data-w="dia"></div>
+      <div class="widget__recorte" data-w="dia"></div>
+      <a class="widget__mas" href="./" target="_blank" rel="noopener" hidden>Ver todo en la agenda</a>
       <form class="rapido" data-rapido novalidate>
         <label class="visually-hidden" for="campo-rapido">Añadir escribiendo</label>
         <div class="rapido__fila">
@@ -60,12 +61,13 @@
       </form>
     </section>
 
-    <section class="widget__bloque" aria-labelledby="w-proximos">
+    <section class="widget__bloque widget__bloque--proximos" aria-labelledby="w-proximos">
       <h2 id="w-proximos" class="titulo-seccion">Próximos</h2>
-      <div data-w="proximos"></div>
+      <div class="widget__recorte" data-w="proximos"></div>
+      <a class="widget__mas" href="./" target="_blank" rel="noopener" hidden>Ver todo en la agenda</a>
     </section>
 
-    <section class="widget__bloque" aria-labelledby="w-racha">
+    <section class="widget__bloque widget__bloque--racha" aria-labelledby="w-racha">
       <h2 id="w-racha" class="titulo-seccion">Tu progreso</h2>
       <div data-w="racha"></div>
     </section>

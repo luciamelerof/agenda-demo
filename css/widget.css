@@ -5,6 +5,7 @@
 
 :root {
   --widget-ancho: 420px;
+  --widget-barra: 48px; /* la barra de tareas de Windows tapa el fondo por abajo */
   --widget-fondo: color-mix(in oklab, var(--ink) 85%, var(--accent)); /* se cambia con ?fondo= */
 
   /* Fondo de escritorio: sin animaciones, para gastar lo mínimo */
@@ -32,10 +33,10 @@ body {
   left: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--s-5);
+  gap: var(--s-3);
   width: var(--widget-ancho);
-  padding: var(--s-5) var(--s-4) var(--s-6);
-  overflow-y: auto;
+  padding: var(--s-4) var(--s-4) calc(var(--widget-barra) + var(--s-3));
+  overflow: hidden; /* todo cabe en la pantalla: nada de desplazarse */
   border-right: var(--hairline);
   background: var(--bg);
   color: var(--ink);
@@ -81,7 +82,7 @@ body {
 }
 
 .widget .dia-mes {
-  min-height: 2.75rem;
+  min-height: 2rem;
   align-items: center;
   padding: var(--s-1) 0;
 }
@@ -105,28 +106,220 @@ body {
   font-size: 0.6rem;
 }
 
+/* --- Reparto del alto: el mes y el progreso no cambian; "Hoy" se queda con
+   lo que sobre y "Próximos" con lo justo. Lo que no quepa se corta. --- */
+.widget__bloque {
+  flex: none;
+}
+
+.widget__bloque--dia,
+.widget__bloque--proximos {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* "Hoy" es lo más importante: solo encoge cuando "Próximos" ya no puede más */
+.widget__bloque--dia {
+  flex: 0 1 auto;
+  min-height: 8rem;
+}
+
+/* El progreso, siempre abajo del todo */
+.widget__bloque--racha {
+  margin-top: auto;
+}
+
+.widget__bloque--proximos {
+  flex: 0 1000 auto; /* si falta sitio, encoge antes que "Hoy" */
+  min-height: 6.5rem;
+}
+
+.widget__recorte {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto; /* en el navegador se puede usar la rueda */
+  scrollbar-width: none;
+}
+
+.widget__recorte::-webkit-scrollbar {
+  display: none;
+}
+
+/* Si se corta, se difumina el final para que se note que hay más */
+.widget__recorte.es-recortada {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+}
+
+.widget__mas {
+  flex: none;
+  align-self: flex-start;
+  margin-top: var(--s-1);
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.widget .titulo-seccion {
+  margin-bottom: var(--s-2);
+}
+
+/* Progreso en una sola línea: racha · mejor · semana */
+.widget .cifras {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.widget .cifras__fila {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.widget .cifra {
+  font-size: var(--fs-md);
+}
+
+.widget .cifras__unidad {
+  min-width: 0;
+}
+
+/* Lo que ya dicen otras partes, fuera: el ánimo del día y las reglas largas */
+.widget .resumen-dia__animo {
+  display: none;
+}
+
+.widget .proximo__boton {
+  padding: var(--s-2) var(--s-3);
+}
+
+.widget .proximos {
+  gap: var(--s-1);
+}
+
+.widget__bloque--racha .progreso {
+  display: none;
+}
+
 /* El resto de bloques, compactos */
 .widget .resumen-dia {
   display: block;
-  margin-bottom: var(--s-3);
+  margin-bottom: var(--s-2);
+}
+
+.widget .resumen-dia[hidden] {
+  display: none;
 }
 
 .widget .rapido {
-  margin: var(--s-3) 0 0;
+  flex: none;
+  margin: var(--s-2) 0 0;
+}
+
+/* Tarjetas más bajas: en el escritorio se usa ratón, no el dedo */
+.widget .lista-entradas {
+  gap: var(--s-1);
 }
 
 .widget .entrada {
-  min-height: 3rem;
+  min-height: 2.5rem;
+}
+
+.widget .entrada__check,
+.widget .entrada__icono {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* Título y datos en la misma línea (hora, urgencia…), recortados si no caben */
+.widget .entrada__cuerpo {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: var(--s-2);
+  min-height: 2.25rem;
+  overflow: hidden;
+}
+
+.widget .entrada__titulo {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.widget .entrada__meta {
+  flex: 0 10 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.widget .proximo__boton .regla {
+  display: none;
+}
+
+/* "Tu progreso" se entiende sin título: ahorra una línea */
+.widget__bloque--racha .titulo-seccion {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.widget__bloque--racha {
+  padding-top: var(--s-2);
+  border-top: var(--hairline);
 }
 
 /* Avisos dentro de la columna, no en el centro de la pantalla */
 .avisos {
   left: calc(var(--widget-ancho) / 2);
-  bottom: var(--s-5);
+  bottom: calc(var(--widget-barra) + var(--s-3));
 }
 
 [data-lado="derecha"] .avisos {
   left: auto;
   right: calc(var(--widget-ancho) / 2);
   transform: translateX(50%);
+}
+
+/* Pantallas bajas (portátiles): se quita lo menos importante */
+@media (max-height: 820px) {
+  .widget__bloque--racha {
+    display: none;
+  }
+}
+
+@media (max-height: 700px) {
+  .widget .resumen-dia,
+  .widget .rapido {
+    display: none;
+  }
+
+  .widget .dia-mes {
+    min-height: 1.6rem;
+    padding: 0;
+  }
+
+  .widget__bloque--dia {
+    min-height: 7rem;
+  }
+
+  .widget__bloque--proximos {
+    min-height: 6rem;
+  }
+
+  .widget {
+    gap: var(--s-2);
+    padding-top: var(--s-3);
+  }
 }

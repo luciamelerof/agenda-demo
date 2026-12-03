@@ -62,6 +62,8 @@ function pintarDia() {
   el.tituloDia.textContent = diaElegido === hoy
     ? 'Hoy'
     : F.formatoLargo(diaElegido).replace(/ de \d{4}$/, '');
+  // El resumen ("Hoy has completado…") solo tiene sentido para hoy
+  el.resumen.hidden = diaElegido !== hoy;
   const contenido = crear('div');
   pintarFestivo(diaElegido, contenido);
   if (!pintarEntradasDia(diaElegido, contenido)) contenido.append(crear('p', 'agenda__vacio', 'Nada previsto.'));
@@ -72,6 +74,7 @@ const calendario = crearCalendario(document.querySelector('[data-calendario]'), 
   alSeleccionar: (iso) => {
     diaElegido = iso;
     pintarDia();
+    marcarRecortes();
   },
   pintarCelda: pintarMarcas,
   decorarDia: (iso, boton) => {
@@ -94,11 +97,23 @@ function pintarTodo() {
     calendario.render();
     pintarDia();
     pintarResumenDia(el.resumen);
-    pintarProximos(el.proximos, { limite: 5 });
+    pintarProximos(el.proximos, { limite: 3 });
     pintarEstadisticas(el.racha);
   });
   pintarEstadoSync();
+  marcarRecortes();
 }
+
+// Todo cabe en la pantalla sin desplazarse (Lively no pasa la rueda del ratón).
+// Si una lista no cabe entera, se corta y aparece "Ver todo en la agenda".
+function marcarRecortes() {
+  document.querySelectorAll('.widget__recorte').forEach((zona) => {
+    const recortada = zona.scrollHeight > zona.clientHeight + 1;
+    zona.classList.toggle('es-recortada', recortada);
+    zona.parentElement.querySelector('.widget__mas').hidden = !recortada;
+  });
+}
+window.addEventListener('resize', marcarRecortes);
 
 E.suscribir(pintarTodo);
 alCambiarSync(pintarEstadoSync);
