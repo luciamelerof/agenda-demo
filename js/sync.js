@@ -13,6 +13,7 @@
 
 import * as E from './entradas.js';
 import { SERVIDOR_SYNC } from './config.js';
+import { validarEntradas } from './almacenamiento.js';
 
 const CLAVE = 'agenda-demo.sync';
 const ALFABETO = 'ABCDEFGHJKMNPQRSTVWXYZ23456789'; // sin 0/O, 1/I/L, U: no se confunden al copiarlo
@@ -121,11 +122,25 @@ async function bajar() {
   if (respuesta.status === 404) return { entradas: [], version: 0 };
   if (!respuesta.ok) throw new Error(`El servidor respondió ${respuesta.status}`);
   const { datos, version } = await respuesta.json();
+  let objeto;
   try {
-    return { entradas: (await descifrar(datos)).entradas ?? [], version };
+    objeto = await descifrar(datos);
   } catch {
     throw new Error('No se han podido leer los datos. ¿El código es correcto?');
   }
+  // Lo que llega de fuera no es de fiar (aunque venga cifrado con nuestra clave):
+  // se valida igual que una copia de seguridad. Si no vale, se lanza un error
+  // y sincronizar() no sube nada, así que no se sobrescribe el servidor.
+  if (!objeto || !Array.isArray(objeto.entradas)) {
+    throw new Error('Los datos sincronizados están dañados. No se ha cambiado nada.');
+  }
+  const entradas = validarEntradas(objeto.entradas);
+  if (objeto.entradas.length > 0 && entradas.length === 0) {
+    throw new Error('Los datos sincronizados están dañados: no hay ninguna entrada que se pueda leer. No se ha cambiado nada.');
+  }
+  const descartadas = objeto.entradas.length - entradas.length;
+  if (descartadas > 0) console.warn(`Sincronización: se han descartado ${descartadas} entradas mal formadas.`);
+  return { entradas, version };
 }
 
 async function subir(entradas, versionBase) {

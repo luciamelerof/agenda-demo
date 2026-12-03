@@ -101,7 +101,7 @@ export async function leerCopia(archivo) {
 }
 
 /** Se queda solo con las entradas bien formadas y limpia sus campos. */
-function validarEntradas(lista) {
+export function validarEntradas(lista) {
   if (!Array.isArray(lista)) return [];
   const ahora = new Date().toISOString();
 
