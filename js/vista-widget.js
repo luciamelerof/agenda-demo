@@ -26,19 +26,30 @@ export function iniciarVistaWidget(form) {
     return url.href;
   }
 
+  const irASync = form.querySelector('[data-widget="ir-sync"]');
+  let syncActivaAntes = null;
+
   function actualizar() {
     const sync = infoSync();
-    // Sin sincronización la casilla se desactiva, pero se recuerda lo marcado
+    // Sin sincronización la casilla no se puede usar: se ve desmarcada (no "marcada en gris")
     casillaSync.disabled = !sync.activa;
+    if (sync.activa !== syncActivaAntes) casillaSync.checked = sync.activa; // al activarla, se marca sola
+    syncActivaAntes = sync.activa;
+    irASync.hidden = sync.activa || !sync.disponible;
     notaSync.textContent = sync.activa
       ? 'El widget verá y guardará lo mismo que esta agenda.'
-      : sync.disponible
-        ? 'Activa antes la sincronización (más arriba) para que el widget tenga tus datos.'
-        : 'Sin sincronización, el widget tendrá su propia agenda aparte.';
+      : 'Sin sincronización, el widget de Lively tendrá su propia agenda, vacía: no verá lo que apuntes aquí, aunque la vista previa sí lo muestre.';
     valorAncho.textContent = `${form.elements.ancho.value} px`;
     salida.value = enlace();
     vistaPrevia.href = salida.value;
   }
+
+  // Lleva al botón "Activar sincronización" de más arriba
+  irASync.addEventListener('click', () => {
+    const boton = document.querySelector('[data-sync="activar"]');
+    boton?.scrollIntoView({ block: 'center' });
+    boton?.focus({ preventScroll: true });
+  });
 
   form.addEventListener('input', actualizar);
   form.addEventListener('change', actualizar);

@@ -26,6 +26,10 @@ jobs:
       - name: Descargar el código
         uses: actions/checkout@v4
 
+      # El código del servidor de sincronización no hace falta en la web
+      - name: Quitar lo que no se publica
+        run: rm -rf servidor
+
       - name: Configurar Pages
         uses: actions/configure-pages@v5
 
@@ -33,7 +37,11 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: .
+          # Un nombre distinto en cada intento: así "Re-run" no choca con el anterior
+          name: github-pages-${{ github.run_attempt }}
 
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

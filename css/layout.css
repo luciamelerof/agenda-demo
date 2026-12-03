@@ -130,3 +130,35 @@
 .nav__punto {
   color: var(--accent);
 }
+
+/* --- Pantallas muy estrechas (o letra al 200 %): solo iconos en la barra, y el
+       botón "+" pasa a la barra para no tapar el contenido. Los textos siguen
+       ahí para el lector de pantalla. --- */
+@media (max-width: 359px) {
+  .nav {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .nav .nav__nueva {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--toque);
+    margin: var(--s-1) 2px;
+    padding: 0;
+  }
+
+  .nav__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  button.fab {
+    display: none;
+  }
+}
+

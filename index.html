@@ -14,6 +14,19 @@
   <meta name="theme-color" content="#14171C" media="(prefers-color-scheme: dark)">
   <title>Hoy · Agenda</title>
 
+  <!-- Cómo se ve al compartir el enlace (WhatsApp, redes...). Las URL tienen que ser completas -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Agenda">
+  <meta property="og:title" content="Agenda · tareas, exámenes y entregas">
+  <meta property="og:description" content="Agenda sencilla para el móvil, con un calendario que se colorea según lo que completas. Gratis, sin cuentas y funciona sin conexión.">
+  <meta property="og:url" content="https://luciamelerof.github.io/agenda-demo/">
+  <meta property="og:image" content="https://luciamelerof.github.io/agenda-demo/icons/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Icono de la agenda: una hoja con anillas y un día marcado en rojo">
+  <meta name="twitter:card" content="summary_large_image">
+
   <!-- App instalable (PWA) -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
@@ -37,23 +50,25 @@
 <body>
   <div class="app">
     <!-- Navegación: abajo en el móvil, a la izquierda en escritorio -->
+    <p class="aviso-navegador" role="alert">Tu navegador es demasiado antiguo para esta agenda y puede que no funcione bien. Actualízalo o usa Chrome, Edge, Firefox o Safari recientes.</p>
+
     <nav class="nav" aria-label="Secciones">
       <a class="nav__marca" href="#hoy">Agenda<span class="nav__punto">.</span></a>
       <a class="nav__enlace" href="#hoy" data-nav="hoy">
         <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#house"></use></svg>
-        Hoy
+        <span class="nav__texto">Hoy</span>
       </a>
       <a class="nav__enlace" href="#calendario" data-nav="calendario">
         <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar-days"></use></svg>
-        Calendario
+        <span class="nav__texto">Calendario</span>
       </a>
       <a class="nav__enlace" href="#proximos" data-nav="proximos">
         <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#list-todo"></use></svg>
-        Próximos
+        <span class="nav__texto">Próximos</span>
       </a>
       <a class="nav__enlace" href="#ajustes" data-nav="ajustes">
         <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#settings"></use></svg>
-        Ajustes
+        <span class="nav__texto">Ajustes</span>
       </a>
       <button class="btn btn--fantasma nav__buscar" type="button" data-accion="paleta" aria-keyshortcuts="Control+K">
         <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"></use></svg>
@@ -62,7 +77,7 @@
       </button>
       <button class="btn btn--primario nav__nueva" type="button" data-accion="nueva">
         <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
-        Nueva entrada
+        <span class="nav__texto">Nueva entrada</span>
       </button>
     </nav>
 
@@ -295,6 +310,7 @@
                 <input type="checkbox" name="sync" checked>
                 Usar mis datos sincronizados
               </label>
+              <button class="btn" type="button" data-widget="ir-sync" hidden>Activar sincronización</button>
               <p class="ajuste__ayuda" data-widget="nota-sync"></p>
             </div>
 
@@ -321,7 +337,7 @@
 
         <h2 class="titulo-seccion ajustes__grupo">Copia de seguridad</h2>
         <div class="ajuste ajuste--bloque">
-          <p class="ajuste__ayuda">Tus datos se guardan solo en este dispositivo. Guarda una copia de vez en cuando por si se borra el navegador o cambias de móvil.</p>
+          <p class="ajuste__ayuda">Tus datos se guardan en este dispositivo. Guarda una copia de vez en cuando por si se borra el navegador o cambias de móvil. En una ventana privada o de incógnito, todo se borra al cerrarla.</p>
           <p class="ajuste__estado" data-ajustes="ultima-copia"></p>
           <div class="ajuste__botones">
             <button class="btn btn--primario" type="button" data-ajustes="guardar">
@@ -596,7 +612,7 @@
         <p>Apunta tareas, exámenes y entregas, y mira cómo se colorea tu calendario a medida que las completas.</p>
         <p class="bienvenida__privado">
           <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#smartphone"></use></svg>
-          Tus datos se guardan solo en este dispositivo. Nadie más los ve.
+          Tus datos se guardan en este dispositivo. Si activas la sincronización, viajan cifrados y solo tú puedes leerlos.
         </p>
         <button class="btn btn--primario bienvenida__boton" type="button" data-bienvenida="siguiente">Empezar</button>
       </section>

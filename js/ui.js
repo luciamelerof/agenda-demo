@@ -108,7 +108,8 @@ export function aviso(mensaje, { accion, alPulsar, error = false } = {}) {
     nodo.append(boton);
   }
 
-  region.append(nodo);
+  // Un solo aviso a la vez: el nuevo sustituye al anterior (si no, se apilan y tapan la pantalla)
+  region.replaceChildren(nodo);
   setTimeout(() => nodo.remove(), 6000);
 }
 
