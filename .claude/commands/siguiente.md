@@ -1,0 +1,1 @@
+Lee CLAUDE.md (sobre todo "Estado del proyecto" y "Fase actual") y docs/ROADMAP.md. Dime el siguiente paso concreto de la fase actual: qué vamos a hacer, por qué y los archivos afectados. Dame el plan y espera mi OK. No cambies nada todavía.

@@ -1,0 +1,1 @@
+Da por terminada la tarea actual: resume qué se ha hecho y qué he aprendido (máximo 5 líneas), comprueba que no hay errores en consola, recuérdame subir la versión de la caché de sw.js si hay cambios estáticos, propón el mensaje de commit y propón la actualización de "Estado del proyecto" en CLAUDE.md y docs/ROADMAP.md. Pídeme permiso antes de editarlos.

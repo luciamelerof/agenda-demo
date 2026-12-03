@@ -1,0 +1,1 @@
+Revisa los cambios sin commitear (git diff): errores, seguridad (XSS, CSP, validación), fechas, sincronización página-widget, accesibilidad y responsive. Resultado como ✅/❌ y lista de arreglos propuestos. No cambies nada sin mi permiso.

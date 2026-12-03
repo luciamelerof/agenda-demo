@@ -11,7 +11,7 @@ Actúa como desarrollador senior y mentor. Trabajo con una estudiante de 2º DAW
 ## El proyecto
 Agenda web para personas no informáticas, pensada sobre todo para el móvil.
 - URL: https://luciamelerof.github.io/agenda-demo/ (GitHub Pages, repo agenda-demo).
-- Stack: HTML, CSS y JavaScript vanilla con módulos ES. Sin frameworks, sin build y sin backend. No añadas dependencias sin preguntarme.
+- Stack: HTML, CSS y JavaScript vanilla con módulos ES. Sin frameworks, sin build y sin backend por ahora (fase 4: Supabase, ver docs/ROADMAP.md). No añadas dependencias sin preguntarme.
 - Datos: localStorage, solo en el dispositivo de cada usuario. Clave agenda-demo:data, esquema { version, tasks: [] }. Todo el acceso a los datos pasa por storage.js.
 - Funciones: tareas por día (añadir, editar, completar, borrar con "Deshacer"), heatmap de tareas completadas, Exportar/Importar en JSON, modo widget (?widget=1) para Lively Wallpaper en Windows, PWA (manifest + service worker, funciona sin conexión), guía de uso en PDF (guia/) e iconos SVG (icons/).
 - Estética: agenda de papel / planner editorial. No debe parecer "hecha por IA". No cambies el diseño sin preguntarme.
@@ -46,6 +46,8 @@ Usa las capacidades de ECC (planificación, tests, revisión y escaneo de seguri
 
 ## Estado del proyecto
 (Actualiza esta sección al final de cada tarea, con mi permiso.)
+- Fase actual: 1 · Estabilizar la versión actual
+- Hoja de ruta: docs/ROADMAP.md
 - Última versión de la caché del SW: agenda-demo-v16 (revisado el 2026-12-03, commit a7c14d0).
 - Funcionalidades terminadas: vistas Hoy, Calendario (heatmap, racha), Próximos (cuenta atrás de exámenes y entregas) y Ajustes; entradas de 4 tipos (tarea, nota, entrega, examen) con crear, editar, completar, mover y borrar con Deshacer; notas con Markdown seguro; añadir escribiendo en lenguaje natural y Ctrl+K; festivos por comunidad (2026 y 2027); exportar a .ics y a Google Calendar; importar .ics; copias de seguridad en JSON con validación y copia de datos dañados; actividad de GitHub opcional; sincronización cifrada opcional (AES-GCM + PBKDF2, Cloudflare Worker + D1 en servidor/); widget para Lively (widget.html) con tema claro/oscuro y borrado con Deshacer; PWA instalable y sin conexión; guía en PDF; iconos y exportador de PNG; despliegue con GitHub Actions.
 - Diferencias entre este documento y el código: los datos están en js/almacenamiento.js (no storage.js), con la clave `agenda-demo.datos` y el esquema `{ version: 1, entradas: [] }`. El widget es widget.html, no ?widget=1. No existe state.selectedDate: el día elegido se guarda en sessionStorage (fechas.js). Hay un backend opcional (sincronización) y la CSP permite agenda-sync.luciamelerof.workers.dev y api.github.com.
