@@ -100,11 +100,12 @@
           <label class="visually-hidden" for="campo-rapido">Añadir escribiendo, por ejemplo: médico jueves 9:00</label>
           <div class="rapido__fila">
             <input id="campo-rapido" class="rapido__campo" name="frase" type="text" autocomplete="off"
-                   enterkeyhint="done" placeholder="Escribe: «médico jueves 9:00»" aria-describedby="rapido-propuesta">
+                   enterkeyhint="done" placeholder="Escribe: «médico jueves 9:00»" aria-describedby="rapido-destino rapido-propuesta">
             <button class="btn btn--primario btn--icono" type="submit" aria-label="Añadir">
               <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
             </button>
           </div>
+          <p id="rapido-destino" class="rapido__destino" data-rapido="destino"></p>
           <p id="rapido-propuesta" class="propuesta" data-rapido="propuesta" aria-live="polite" hidden></p>
         </form>
 

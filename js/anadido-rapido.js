@@ -36,6 +36,18 @@ export function pintarPropuesta(destino, propuesta) {
 export function iniciarAnadidoRapido(form, fechaPorDefecto) {
   const campo = form.elements.frase;
   const propuesta = form.querySelector('[data-rapido="propuesta"]');
+  const destino = form.querySelector('[data-rapido="destino"]');
+
+  /** "Añadir a: hoy", "Añadir a: jueves 10 dic" (el día que se usará si la frase no dice otro). */
+  function actualizarDestino() {
+    if (!destino) return;
+    const iso = fechaPorDefecto();
+    const dias = F.diasEntre(F.hoyISO(), iso);
+    const nombre = dias === 0 ? 'hoy'
+      : dias === 1 ? 'mañana'
+        : `${F.DIAS_LARGOS[F.diaSemana(iso)]} ${F.partes(iso).dia} ${F.mesCorto(iso)}${F.partes(iso).anio !== F.partes(F.hoyISO()).anio ? ` ${F.partes(iso).anio}` : ''}`;
+    destino.textContent = `Añadir a: ${nombre}`;
+  }
 
   const entender = () => interpretar(campo.value, F.hoyISO(), fechaPorDefecto());
 
@@ -57,4 +69,7 @@ export function iniciarAnadidoRapido(form, fechaPorDefecto) {
     campo.value = '';
     propuesta.hidden = true;
   });
+
+  actualizarDestino();
+  return { actualizarDestino };
 }

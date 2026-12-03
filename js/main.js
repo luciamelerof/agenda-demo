@@ -48,7 +48,14 @@ function pintarTodoElDia(iso, contenedor) {
   return contenedor.childElementCount > 0;
 }
 
+let anadidoRapido = null; // se crea más abajo; muestra "Añadir a: <día>"
+
 const vistaHoy = crearVistaHoy(document.querySelector('[data-vista="hoy"]'), {
+  diaInicial: F.leerDiaElegido(),
+  alSeleccionar: (iso) => {
+    F.guardarDiaElegido(iso);
+    anadidoRapido?.actualizarDestino();
+  },
   pintarDia: pintarTodoElDia,
   pintarAtrasadas,
   decorarDiaTira: (iso, boton) => {
@@ -212,6 +219,7 @@ function comprobarCambioDeDia() {
   diaActual = F.hoyISO();
   pintarCabeceraHoy();
   repintarTodo();
+  anadidoRapido?.actualizarDestino(); // "hoy"/"mañana" cambian a medianoche
 }
 setInterval(comprobarCambioDeDia, 60_000);
 document.addEventListener('visibilitychange', () => {
@@ -223,7 +231,7 @@ document.addEventListener('visibilitychange', () => {
 // Añadir escribiendo normal: campo fijo en "Hoy" y Ctrl+K en escritorio
 // -----------------------------------------------------------------------------
 
-iniciarAnadidoRapido(document.querySelector('[data-rapido]'), () => vistaHoy.seleccionado);
+anadidoRapido = iniciarAnadidoRapido(document.querySelector('[data-rapido]'), () => vistaHoy.seleccionado);
 
 const paleta = crearPaleta(document.querySelector('#paleta'), {
   fechaPorDefecto: fechaParaNueva,

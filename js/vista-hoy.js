@@ -24,6 +24,8 @@ export function crearVistaHoy(raiz, {
   pintarDia = () => false,
   decorarDiaTira = () => {},
   pintarAtrasadas = () => false,
+  diaInicial = F.hoyISO(),
+  alSeleccionar = () => {},
 } = {}) {
   const el = {
     mes: raiz.querySelector('[data-tira="mes"]'),
@@ -34,7 +36,7 @@ export function crearVistaHoy(raiz, {
     agenda: raiz.querySelector('[data-agenda]'),
   };
 
-  let seleccionado = F.hoyISO();
+  let seleccionado = diaInicial;
 
   function render() {
     const hoy = F.hoyISO();
@@ -119,6 +121,7 @@ export function crearVistaHoy(raiz, {
   function seleccionar(iso) {
     seleccionado = iso;
     render();
+    alSeleccionar(iso);
   }
 
   const api = {

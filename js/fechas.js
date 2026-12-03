@@ -32,6 +32,34 @@ export function hoyISO() {
   return fmtHoy.format(new Date());
 }
 
+/** true si es una fecha real en formato 'AAAA-MM-DD' (31/02 no vale). */
+export function esISO(texto) {
+  if (typeof texto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
+  const [anio, mes, dia] = texto.split('-').map(Number);
+  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+  return fecha.getUTCFullYear() === anio && fecha.getUTCMonth() === mes - 1 && fecha.getUTCDate() === dia;
+}
+
+// Día elegido en esta pestaña: sobrevive a una recarga, pero no a cerrar la pestaña
+const CLAVE_DIA = 'agenda-demo.diaElegido';
+
+export function leerDiaElegido() {
+  try {
+    const dia = sessionStorage.getItem(CLAVE_DIA);
+    return esISO(dia) ? dia : hoyISO();
+  } catch {
+    return hoyISO();
+  }
+}
+
+export function guardarDiaElegido(iso) {
+  try {
+    sessionStorage.setItem(CLAVE_DIA, iso);
+  } catch {
+    // Sin sessionStorage simplemente no se recuerda
+  }
+}
+
 /** 'AAAA-MM-DD' → Date a medianoche UTC. */
 export function aFecha(iso) {
   const [anio, mes, dia] = iso.split('-').map(Number);

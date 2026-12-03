@@ -56,7 +56,9 @@ const el = {
   estadoSync: document.querySelector('[data-w="sync"]'),
 };
 
-let diaElegido = F.hoyISO();
+// Día elegido en el mes: es el que usa "Añadir". Se recuerda si se recarga.
+let diaElegido = F.leerDiaElegido();
+let anadidoRapido = null; // se crea más abajo
 
 function pintarDia() {
   const hoy = F.hoyISO();
@@ -74,7 +76,9 @@ function pintarDia() {
 const calendario = crearCalendario(document.querySelector('[data-calendario]'), {
   alSeleccionar: (iso) => {
     diaElegido = iso;
+    F.guardarDiaElegido(iso);
     pintarDia();
+    anadidoRapido?.actualizarDestino();
     marcarRecortes();
   },
   pintarCelda: pintarMarcas,
@@ -84,6 +88,9 @@ const calendario = crearCalendario(document.querySelector('[data-calendario]'), 
   },
   describirDia: (iso) => describirFestivo(iso) + describirDia(iso) + describirHeat(iso),
 });
+
+// Si al recargar había otro día elegido, se vuelve a él
+if (diaElegido !== F.hoyISO()) calendario.seleccionar(diaElegido);
 
 function pintarEstadoSync() {
   const i = infoSync();
@@ -139,7 +146,8 @@ document.addEventListener('click', (evento) => {
   if (evento.target.closest('[data-accion="detalle"]')) window.open('./', '_blank', 'noopener');
 });
 
-iniciarAnadidoRapido(document.querySelector('[data-rapido]'), () => F.hoyISO());
+// La tarea se guarda en el día elegido (antes, por error, siempre en hoy)
+anadidoRapido = iniciarAnadidoRapido(document.querySelector('[data-rapido]'), () => diaElegido);
 
 // -----------------------------------------------------------------------------
 // Datos externos y reloj
@@ -159,7 +167,6 @@ let diaActual = F.hoyISO();
 setInterval(() => {
   if (F.hoyISO() === diaActual) return;
   diaActual = F.hoyISO();
-  diaElegido = diaActual;
-  calendario.irAHoy();
+  calendario.irAHoy(); // vuelve a hoy (y lo guarda) al empezar un día nuevo
   pintarTodo();
 }, 60_000);

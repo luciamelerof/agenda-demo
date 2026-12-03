@@ -57,11 +57,12 @@
       <form class="rapido" data-rapido novalidate>
         <label class="visually-hidden" for="campo-rapido">Añadir escribiendo</label>
         <div class="rapido__fila">
-          <input id="campo-rapido" class="rapido__campo" name="frase" type="text" autocomplete="off" placeholder="Añadir: «llamar al médico 9:00»">
+          <input id="campo-rapido" class="rapido__campo" name="frase" type="text" autocomplete="off" placeholder="Añadir: «llamar al médico 9:00»" aria-describedby="w-rapido-destino">
           <button class="btn btn--primario btn--icono" type="submit" aria-label="Añadir">
             <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg>
           </button>
         </div>
+        <p id="w-rapido-destino" class="rapido__destino" data-rapido="destino"></p>
         <p class="propuesta" data-rapido="propuesta" aria-live="polite" hidden></p>
       </form>
     </section>
