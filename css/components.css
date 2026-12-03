@@ -1338,6 +1338,17 @@
   gap: var(--s-2);
 }
 
+.ajustes__guia {
+  margin-top: var(--s-6);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.ajustes__guia a {
+  color: var(--ink);
+  font-weight: 500;
+}
+
 .ajustes__creditos {
   margin-top: var(--s-7);
   font-size: var(--fs-xs);

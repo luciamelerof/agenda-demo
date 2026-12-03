@@ -1,0 +1,418 @@
+/* ==========================================================================
+   guia.css — Guía de uso imprimible (A4). Misma estética que la agenda:
+   papel crema, tinta casi negra y un único acento bermellón.
+   Para el PDF: Chrome → Imprimir → Guardar como PDF, con «Gráficos de fondo».
+   ========================================================================== */
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 300 600;
+  font-display: swap;
+  src: url("../assets/fonts/fraunces.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../assets/fonts/instrument-sans.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/ibm-plex-mono-500.woff2") format("woff2");
+}
+
+:root {
+  --papel: #FAF7F0;
+  --papel-2: #F3EEE3;
+  --tinta: #1E1A16;
+  --tinta-2: #5C544A;
+  --linea: #D9D0C1;
+  --acento: #B3361E;
+  --verde: #4A5A2A;
+  --display: "Fraunces", Georgia, serif;
+  --ui: "Instrument Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+}
+
+@page {
+  size: A4;
+  margin: 2cm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--papel-2);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  max-width: 17cm;
+  margin: 0 auto;
+  padding: 1.5rem 0;
+  font-family: var(--ui);
+  font-size: 11pt;
+  line-height: 1.45;
+  color: var(--tinta);
+}
+
+@media print {
+  html {
+    background: none;
+  }
+
+  body {
+    max-width: none;
+    padding: 0;
+  }
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 500;
+  line-height: 1.15;
+  break-after: avoid;
+}
+
+h1 {
+  margin: 0 0 0.4cm;
+  font-size: 26pt;
+}
+
+h2 {
+  margin: 0.55cm 0 0.2cm;
+  font-size: 15pt;
+}
+
+h3 {
+  margin: 0.35cm 0 0.1cm;
+  font-size: 12pt;
+}
+
+p {
+  margin: 0 0 0.2cm;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.url {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+/* --- Partes: cada una empieza en página nueva --- */
+.parte {
+  break-before: page;
+}
+
+.problemas {
+  margin-top: 0.6cm;
+}
+
+.problemas h1 {
+  font-size: 20pt;
+}
+
+.problemas h1 {
+  break-after: avoid;
+}
+
+.parte__num {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 40pt;
+  line-height: 1;
+  color: var(--acento);
+}
+
+.entrada {
+  font-family: var(--display);
+  font-size: 12pt;
+  color: var(--tinta-2);
+}
+
+/* --- Portada --- */
+.portada {
+  display: flex;
+  flex-direction: column;
+  min-height: 25.5cm;
+}
+
+.portada__marca {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 54pt;
+  line-height: 1;
+}
+
+.portada__marca span {
+  color: var(--acento);
+}
+
+.portada h1 {
+  margin-top: 0.2cm;
+  font-size: 22pt;
+  color: var(--tinta-2);
+}
+
+.portada__lema {
+  max-width: 13cm;
+  font-family: var(--display);
+  font-size: 15pt;
+  line-height: 1.35;
+}
+
+.portada__acceso {
+  display: flex;
+  align-items: center;
+  gap: 0.8cm;
+  margin: 1cm 0;
+  padding: 0.6cm;
+  border: 1px solid var(--linea);
+  background: var(--papel);
+}
+
+.portada__qr {
+  width: 4.2cm;
+  height: 4.2cm;
+  flex: none;
+}
+
+.portada__url {
+  font-family: var(--mono);
+  font-size: 13pt;
+  color: var(--acento);
+}
+
+.portada__pie {
+  margin-top: 0.4cm;
+  padding-top: 0.3cm;
+  border-top: 1px solid var(--linea);
+  font-size: 9.5pt;
+  color: var(--tinta-2);
+}
+
+.etiqueta {
+  margin: 0;
+  font-size: 9pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.caja {
+  padding: 0.2cm 0.6cm 0.4cm;
+  border-left: 3px solid var(--acento);
+  background: var(--papel);
+}
+
+.caja h2 {
+  margin-top: 0.3cm;
+}
+
+/* --- Dispositivos y pasos --- */
+.dispositivo {
+  margin-bottom: 0.5cm;
+}
+
+.h2__nota {
+  font-family: var(--ui);
+  font-size: 10pt;
+  font-weight: 400;
+  color: var(--tinta-2);
+}
+
+.pasos {
+  margin: 0 0 0.2cm;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+  break-inside: avoid; /* nunca se cortan los pasos entre páginas */
+}
+
+.pasos li {
+  position: relative;
+  margin-bottom: 0.12cm;
+  padding-left: 0.9cm;
+  counter-increment: paso;
+}
+
+.pasos li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: 0.02cm;
+  width: 0.55cm;
+  height: 0.55cm;
+  border: 1px solid var(--tinta);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: 9pt;
+  line-height: 0.55cm;
+  text-align: center;
+}
+
+.nota {
+  font-size: 10pt;
+  color: var(--tinta-2);
+}
+
+.aviso {
+  padding: 0.15cm 0.3cm;
+  border-left: 3px solid var(--acento);
+  font-size: 10pt;
+}
+
+/* Texto a la izquierda y la captura a la derecha, para que quepa todo.
+   La captura (o su hueco) mide como mucho 4,6 × 7 cm. */
+.con-captura {
+  display: grid;
+  grid-template-columns: 1fr 4.6cm;
+  gap: 0.5cm;
+  align-items: start;
+  break-inside: avoid;
+}
+
+.captura {
+  display: grid;
+  place-items: center;
+  min-height: 5cm;
+  margin: 0;
+  padding: 0.3cm;
+  border: 1px dashed var(--tinta-2);
+  font-family: var(--mono);
+  font-size: 8pt;
+  color: var(--tinta-2);
+  text-align: center;
+}
+
+.captura span {
+  color: var(--acento);
+}
+
+/* Cuando pongas la captura de verdad */
+.captura img {
+  display: block;
+  max-width: 100%;
+  max-height: 7cm;
+  border: 1px solid var(--linea);
+}
+
+.captura:has(img) {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* --- Seguridad --- */
+.lista {
+  margin: 0 0 0.2cm;
+  padding-left: 0.5cm;
+}
+
+.lista li {
+  margin-bottom: 0.12cm;
+  break-inside: avoid;
+}
+
+.lista ul {
+  margin: 0.1cm 0 0;
+  padding-left: 0.5cm;
+  list-style: "– ";
+}
+
+.h2--protege {
+  color: var(--verde);
+}
+
+.h2--no {
+  color: var(--acento);
+}
+
+.resumen {
+  width: 100%;
+  margin-top: 0.4cm;
+  border-collapse: collapse;
+  font-size: 10pt;
+  break-inside: avoid;
+}
+
+.resumen caption {
+  margin-bottom: 0.15cm;
+  font-family: var(--display);
+  font-size: 13pt;
+  text-align: left;
+}
+
+.resumen th,
+.resumen td {
+  padding: 0.14cm 0.25cm;
+  border: 1px solid var(--linea);
+  text-align: left;
+  vertical-align: top;
+}
+
+.resumen th {
+  background: var(--papel);
+  font-weight: 600;
+}
+
+/* --- Problemas frecuentes --- */
+.faq dt {
+  margin-top: 0.3cm;
+  font-family: var(--display);
+  font-size: 12pt;
+  font-weight: 500;
+  break-after: avoid;
+}
+
+.faq dd {
+  margin: 0.05cm 0 0;
+  break-inside: avoid;
+}
+
+.contacto {
+  margin-top: auto;
+  padding-top: 0.1cm;
+  border-top: 1px solid var(--linea);
+  break-inside: avoid;
+}
+
+/* En pantallas pequeñas (si se abre en el móvil): una sola columna */
+@media screen and (max-width: 600px) {
+  body {
+    padding: 1rem;
+  }
+
+  .con-captura {
+    grid-template-columns: 1fr;
+  }
+
+  .portada {
+    min-height: 0;
+  }
+
+  .portada__acceso {
+    flex-wrap: wrap;
+  }
+
+  .resumen {
+    font-size: 9pt;
+  }
+}
