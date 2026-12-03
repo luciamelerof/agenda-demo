@@ -125,3 +125,8 @@
     display: none; /* en escritorio está el botón de la navegación */
   }
 }
+
+/* El punto rojo de la marca "Agenda." */
+.nav__punto {
+  color: var(--accent);
+}

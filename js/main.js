@@ -15,6 +15,7 @@ import { iniciarVistaSync } from './vista-sync.js';
 import { iniciarVistaWidget } from './vista-widget.js';
 import { alCambiar as alCambiarSync } from './sync.js';
 import { iniciarNavegacion } from './navegacion.js';
+import { problemaDeCarga, pedirAlmacenamientoPersistente } from './almacenamiento.js';
 import { iniciarSelectorTema, saludo, crear, aviso, conservarFoco } from './ui.js';
 import {
   pintarResumenDia, pintarEstadisticas, decorarDiaHeat, describirHeat, pintarLeyenda,
@@ -246,6 +247,20 @@ if (GH.activa()) GH.cargarActividad().then(repintarTodo);
 // -----------------------------------------------------------------------------
 
 mostrarBienvenidaSiHaceFalta(document.querySelector('#bienvenida'));
+
+// Si había datos dañados al arrancar, se avisa (se guardó una copia aparte)
+const problema = problemaDeCarga();
+if (problema) aviso(problema, { error: true });
+
+// Cuando ya hay algo apuntado, se pide al navegador que no borre los datos
+let persistenciaPedida = false;
+function pedirPersistenciaSiHaceFalta() {
+  if (persistenciaPedida || E.todas().length === 0) return;
+  persistenciaPedida = true;
+  pedirAlmacenamientoPersistente();
+}
+pedirPersistenciaSiHaceFalta();
+E.suscribir(pedirPersistenciaSiHaceFalta);
 
 // -----------------------------------------------------------------------------
 // App instalable y sin conexión

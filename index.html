@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <!-- viewport-fit=cover: ocupa también la zona del notch (luego se respeta con safe-area) -->
+  <!-- Seguridad: solo se cargan archivos de esta web; los datos solo pueden ir
+       al servidor de sincronización (cifrados) y a GitHub (si activas tu actividad).
+       Si cambias SERVIDOR_SYNC en js/config.js, cámbialo también aquí y en widget.html. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://agenda-sync.luciamelerof.workers.dev https://api.github.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="description" content="Agenda sencilla para el móvil: tareas, notas, exámenes y entregas.">
   <meta name="theme-color" content="#F3EEE3">
@@ -17,12 +22,7 @@
   <meta name="mobile-web-app-capable" content="yes">
 
   <!-- Aplica el tema guardado antes de pintar, para evitar un parpadeo -->
-  <script>
-    try {
-      const tema = localStorage.getItem('agenda-demo.tema');
-      if (tema === 'light' || tema === 'dark') document.documentElement.dataset.theme = tema;
-    } catch (e) {}
-  </script>
+  <script src="js/tema-inicial.js"></script>
 
   <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,7 +36,7 @@
   <div class="app">
     <!-- Navegación: abajo en el móvil, a la izquierda en escritorio -->
     <nav class="nav" aria-label="Secciones">
-      <a class="nav__marca" href="#hoy">Agenda<span style="color: var(--accent)">.</span></a>
+      <a class="nav__marca" href="#hoy">Agenda<span class="nav__punto">.</span></a>
       <a class="nav__enlace" href="#hoy" data-nav="hoy">
         <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#house"></use></svg>
         Hoy

@@ -13,15 +13,54 @@ const TIPOS_VALIDOS = ['tarea', 'nota', 'entrega', 'examen'];
 const RE_FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const RE_HORA = /^\d{2}:\d{2}$/;
 
-/** Lee las entradas guardadas. Si no hay nada o está dañado, devuelve []. */
+let problemaAlCargar = null;
+
+/**
+ * Lee las entradas guardadas. Si no hay nada, devuelve [].
+ * Si los datos están dañados (o alguna entrada no se puede leer), NO se pierden:
+ * antes de seguir se guarda una copia exacta en "agenda-demo.copia-danada-<fecha>"
+ * y se avisa a la persona (ver problemaDeCarga()).
+ */
 export function cargarEntradas() {
+  let texto = null;
   try {
-    const texto = localStorage.getItem(CLAVE);
+    texto = localStorage.getItem(CLAVE);
     if (!texto) return [];
-    return validarEntradas(JSON.parse(texto).entradas);
+    const originales = JSON.parse(texto).entradas;
+    const validas = validarEntradas(originales);
+    if (!Array.isArray(originales) || validas.length < originales.length) guardarCopiaDanada(texto);
+    return validas;
   } catch (error) {
     console.warn('No se pudieron leer las entradas guardadas:', error);
+    if (texto) guardarCopiaDanada(texto);
     return [];
+  }
+}
+
+function guardarCopiaDanada(texto) {
+  const clave = `agenda-demo.copia-danada-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+  try {
+    localStorage.setItem(clave, texto);
+    problemaAlCargar = 'Algunos datos guardados estaban dañados. Hemos guardado una copia aparte y la agenda sigue con el resto.';
+  } catch {
+    problemaAlCargar = 'Algunos datos guardados estaban dañados y no se han podido recuperar.';
+  }
+}
+
+/** Mensaje para la persona si al arrancar hubo datos dañados (o null). */
+export function problemaDeCarga() {
+  return problemaAlCargar;
+}
+
+/**
+ * Pide al navegador que no borre los datos de la agenda cuando le falte
+ * espacio (sobre todo en el móvil). Si no lo permite, no pasa nada.
+ */
+export async function pedirAlmacenamientoPersistente() {
+  try {
+    if (navigator.storage?.persist && !(await navigator.storage.persisted())) await navigator.storage.persist();
+  } catch {
+    // No todos los navegadores lo permiten
   }
 }
 
@@ -53,7 +92,12 @@ export async function leerCopia(archivo) {
   if (!datos || !Array.isArray(datos.entradas)) {
     throw new Error('Ese archivo no es una copia de seguridad de la agenda.');
   }
-  return validarEntradas(datos.entradas);
+  const validas = validarEntradas(datos.entradas);
+  // Una copia con entradas pero ninguna válida está dañada: no se usa (borraría lo que tienes)
+  if (datos.entradas.length > 0 && validas.length === 0) {
+    throw new Error('Esa copia está dañada: no tiene ninguna entrada que se pueda leer.');
+  }
+  return validas;
 }
 
 /** Se queda solo con las entradas bien formadas y limpia sus campos. */

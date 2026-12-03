@@ -19,7 +19,8 @@ import { pintarResumenDia, pintarEstadisticas, decorarDiaHeat, describirHeat } f
 import { cargarFestivos, decorarFestivo, pintarFestivo, describirFestivo } from './festivos.js';
 import { iniciarAnadidoRapido } from './anadido-rapido.js';
 import { iniciarAutomatica, usarCodigoDelEnlace, info as infoSync, alCambiar as alCambiarSync } from './sync.js';
-import { crear, conservarFoco } from './ui.js';
+import { crear, conservarFoco, aviso } from './ui.js';
+import { problemaDeCarga, pedirAlmacenamientoPersistente } from './almacenamiento.js';
 
 // -----------------------------------------------------------------------------
 // Configuración desde el enlace
@@ -115,7 +116,12 @@ function marcarRecortes() {
 }
 window.addEventListener('resize', marcarRecortes);
 
-E.suscribir(pintarTodo);
+E.suscribir(({ error } = {}) => {
+  if (error) aviso(error, { error: true });
+  pintarTodo();
+});
+if (problemaDeCarga()) aviso(problemaDeCarga(), { error: true });
+pedirAlmacenamientoPersistente();
 alCambiarSync(pintarEstadoSync);
 pintarTodo();
 
