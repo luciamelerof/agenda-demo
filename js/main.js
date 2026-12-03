@@ -13,7 +13,7 @@ import { registrarServiceWorker, iniciarInstalar } from './instalar.js';
 import { iniciarAutomatica } from './sync.js';
 import { iniciarVistaSync } from './vista-sync.js';
 import { iniciarVistaWidget } from './vista-widget.js';
-import { alCambiar as alCambiarSync } from './sync.js';
+import { alCambiar as alCambiarSync, alAvisar as alAvisarSync } from './sync.js';
 import { iniciarNavegacion } from './navegacion.js';
 import { problemaDeCarga, pedirAlmacenamientoPersistente } from './almacenamiento.js';
 import { iniciarSelectorTema, saludo, crear, aviso, conservarFoco } from './ui.js';
@@ -291,6 +291,8 @@ if (new URLSearchParams(location.search).get('accion') === 'nueva') {
 // -----------------------------------------------------------------------------
 
 iniciarVistaSync(document.querySelector('[data-sync-zona]'));
+// Avisos de la sincronización (p. ej. entradas dañadas guardadas aparte)
+alAvisarSync((mensaje) => aviso(mensaje, { error: true }));
 iniciarAutomatica();
 
 // Configurador del widget de escritorio (se actualiza si cambia la sincronización)
