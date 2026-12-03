@@ -9,7 +9,7 @@
 //
 // Al añadir o quitar archivos, actualiza ARCHIVOS_BASE y sube VERSION.
 
-const VERSION = 'agenda-demo-v20';
+const VERSION = 'agenda-demo-v21';
 const ESPERA_RED_MS = 4000;
 
 const ARCHIVOS_BASE = [

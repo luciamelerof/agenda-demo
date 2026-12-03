@@ -317,13 +317,14 @@ body {
 
 /* Avisos dentro de la columna, no en el centro de la pantalla */
 .avisos {
-  left: calc(var(--widget-ancho) / 2);
+  left: calc(min(var(--widget-ancho), 100vw) / 2);
   bottom: calc(var(--widget-barra) + var(--s-3));
+  max-width: calc(min(var(--widget-ancho), 100vw) - 2 * var(--s-4));
 }
 
 [data-lado="derecha"] .avisos {
   left: auto;
-  right: calc(var(--widget-ancho) / 2);
+  right: calc(min(var(--widget-ancho), 100vw) / 2);
   transform: translateX(50%);
 }
 

@@ -13,7 +13,7 @@
 
 import * as E from './entradas.js';
 import { SERVIDOR_SYNC } from './config.js';
-import { validarEntradas } from './almacenamiento.js';
+import { separarEntradas, guardarCopiaAparte, ultimaCopiaAparte } from './almacenamiento.js';
 
 const CLAVE = 'agenda-demo.sync';
 const ALFABETO = 'ABCDEFGHJKMNPQRSTVWXYZ23456789'; // sin 0/O, 1/I/L, U: no se confunden al copiarlo
@@ -25,6 +25,7 @@ let clave = null;            // CryptoKey (se calcula al usar el código)
 let idRemoto = null;
 let enCurso = null;          // promesa de la sincronización en marcha
 const oyentes = new Set();
+const avisadores = new Set(); // reciben mensajes para la persona (la página y el widget los muestran)
 
 function cargarEstado() {
   try {
@@ -53,6 +54,11 @@ export function info() {
 
 export function alCambiar(funcion) {
   oyentes.add(funcion);
+}
+
+/** `funcion(mensaje)` se llama cuando hay algo que contar a la persona (p. ej. datos dañados). */
+export function alAvisar(funcion) {
+  avisadores.add(funcion);
 }
 
 // -----------------------------------------------------------------------------
@@ -119,7 +125,7 @@ async function descifrar(texto) {
 
 async function bajar() {
   const respuesta = await fetch(`${SERVIDOR_SYNC}/agenda/${idRemoto}`, { cache: 'no-store' });
-  if (respuesta.status === 404) return { entradas: [], version: 0 };
+  if (respuesta.status === 404) return { entradas: [], version: 0, descartadas: [], original: null };
   if (!respuesta.ok) throw new Error(`El servidor respondió ${respuesta.status}`);
   const cuerpo = await respuesta.json().catch(() => null);
   const { datos, version } = cuerpo ?? {};
@@ -139,13 +145,54 @@ async function bajar() {
   if (!objeto || !Array.isArray(objeto.entradas)) {
     throw new Error('Los datos sincronizados están dañados. No se ha cambiado nada.');
   }
-  const entradas = validarEntradas(objeto.entradas);
+  const { validas: entradas, descartadas } = separarEntradas(objeto.entradas);
   if (objeto.entradas.length > 0 && entradas.length === 0) {
     throw new Error('Los datos sincronizados están dañados: no hay ninguna entrada que se pueda leer. No se ha cambiado nada.');
   }
-  const descartadas = objeto.entradas.length - entradas.length;
-  if (descartadas > 0) console.warn(`Sincronización: se han descartado ${descartadas} entradas mal formadas.`);
-  return { entradas, version };
+  if (descartadas.length > 0) console.warn(`Sincronización: se han descartado ${descartadas.length} entradas mal formadas.`);
+  // `original`: lo descifrado tal cual, por si hay que guardar una copia aparte
+  return { entradas, version, descartadas, original: descartadas.length ? JSON.stringify(objeto) : null };
+}
+
+// -----------------------------------------------------------------------------
+// Copia aparte de lo que la validación descarta
+// -----------------------------------------------------------------------------
+// Las entradas descartadas no llegan a la mezcla, así que en la siguiente subida
+// desaparecen del servidor. Antes, se guarda una copia exacta en este dispositivo.
+
+const AVISO_COPIA = 'Algunas entradas sincronizadas estaban dañadas. Hemos guardado una copia aparte y la agenda sigue con el resto.';
+const AVISO_SIN_COPIA = 'Algunas entradas sincronizadas estaban dañadas y no se ha podido guardar una copia. La agenda sigue con el resto.';
+
+let ultimaHuellaAvisada = null; // por si no cabía la copia: no repetir el aviso en cada sincronización
+
+// Tope de la copia (en caracteres, que es lo que cuenta la cuota de localStorage).
+// Por encima no se guarda (no se recorta: dejaría de ser una copia exacta) y se avisa.
+// Solo para lo que llega de la sincronización: las copias de datos locales no tienen tope.
+const MAX_COPIA = 1024 * 1024;
+
+/** JSON de las entradas descartadas de una copia guardada (o null si no se puede leer). */
+function huellaDeCopia(texto) {
+  try {
+    return JSON.stringify(separarEntradas(JSON.parse(texto)?.entradas).descartadas);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Guarda la copia y avisa, salvo que las descartadas sean idénticas a las de la
+ * última copia (otro dispositivo puede volver a subirlas una y otra vez: así no
+ * se llena el almacenamiento ni se repite el aviso cada 30 s en el widget).
+ */
+function guardarCopiaDeDescartadas(remoto) {
+  const huellaNueva = JSON.stringify(remoto.descartadas);
+  if (huellaNueva === ultimaHuellaAvisada) return;
+  const anterior = ultimaCopiaAparte('sync');
+  if (anterior !== null && huellaDeCopia(anterior) === huellaNueva) return;
+
+  const guardada = remoto.original.length <= MAX_COPIA && guardarCopiaAparte(remoto.original, 'sync');
+  ultimaHuellaAvisada = huellaNueva;
+  avisadores.forEach((f) => f(guardada ? AVISO_COPIA : AVISO_SIN_COPIA));
 }
 
 async function subir(entradas, versionBase) {
@@ -189,8 +236,13 @@ export function sincronizar() {
   enCurso = (async () => {
     try {
       if (!clave) await prepararCodigo(estado.codigo);
+      let copiaRevisada = false; // una sola copia por sincronización, aunque haya reintentos por 409
       for (let intento = 0; intento < 3; intento++) {
         const remoto = await bajar();
+        if (remoto.descartadas.length > 0 && !copiaRevisada) {
+          copiaRevisada = true;
+          guardarCopiaDeDescartadas(remoto);
+        }
         const locales = E.paraCopia();
         const mezcla = mezclar(locales, remoto.entradas);
 

@@ -19,7 +19,7 @@ import { pintarEntradasDia, pintarMarcas, describirDia, pintarProximos } from '.
 import { pintarResumenDia, pintarEstadisticas, decorarDiaHeat, describirHeat } from './vista-resumen.js';
 import { cargarFestivos, decorarFestivo, pintarFestivo, describirFestivo } from './festivos.js';
 import { iniciarAnadidoRapido } from './anadido-rapido.js';
-import { iniciarAutomatica, sincronizar, usarCodigoDelEnlace, info as infoSync, alCambiar as alCambiarSync } from './sync.js';
+import { iniciarAutomatica, sincronizar, usarCodigoDelEnlace, info as infoSync, alCambiar as alCambiarSync, alAvisar as alAvisarSync } from './sync.js';
 import { crear, conservarFoco, aviso, icono } from './ui.js';
 import { problemaDeCarga, pedirAlmacenamientoPersistente } from './almacenamiento.js';
 
@@ -178,6 +178,8 @@ E.suscribir(({ error } = {}) => {
 if (problemaDeCarga()) aviso(problemaDeCarga(), { error: true });
 pedirAlmacenamientoPersistente();
 alCambiarSync(pintarEstadoSync);
+// Avisos de la sincronización (p. ej. entradas dañadas guardadas aparte)
+alAvisarSync((mensaje) => aviso(mensaje, { error: true }));
 pintarTodo();
 
 // -----------------------------------------------------------------------------

@@ -38,13 +38,63 @@ export function cargarEntradas() {
 }
 
 function guardarCopiaDanada(texto) {
-  const clave = `agenda-demo.copia-danada-${new Date().toISOString().replace(/[:.]/g, '-')}`;
-  try {
-    localStorage.setItem(clave, texto);
-    problemaAlCargar = 'Algunos datos guardados estaban dañados. Hemos guardado una copia aparte y la agenda sigue con el resto.';
-  } catch {
-    problemaAlCargar = 'Algunos datos guardados estaban dañados y no se han podido recuperar.';
+  problemaAlCargar = guardarCopiaAparte(texto)
+    ? 'Algunos datos guardados estaban dañados. Hemos guardado una copia aparte y la agenda sigue con el resto.'
+    : 'Algunos datos guardados estaban dañados y no se han podido recuperar.';
+}
+
+const PREFIJO_COPIA = 'agenda-demo.copia-danada-';
+// Tipos de copia de los que solo se conserva la última (para no llenar el almacenamiento).
+// Las copias de datos locales dañados (sin tipo) NUNCA se podan: pueden ser la única
+// copia de los datos de la persona.
+const TIPOS_SOLO_ULTIMA = ['sync'];
+
+/** Claves de las copias aparte de ese tipo (tipo obligatorio), en cualquier orden. */
+function clavesDeCopia(tipo) {
+  const prefijo = `${PREFIJO_COPIA}${tipo}-`;
+  const claves = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const clave = localStorage.key(i);
+    if (clave?.startsWith(prefijo)) claves.push(clave);
   }
+  return claves;
+}
+
+/**
+ * Guarda `texto` tal cual en "agenda-demo.copia-danada-[tipo-]<instante>".
+ * Devuelve true si se guardó; false si no cabe (nunca lanza un error).
+ * Para los tipos de TIPOS_SOLO_ULTIMA, SOLO si la nueva se ha guardado,
+ * se borran las anteriores de ese tipo (si no cabe, la anterior se conserva).
+ */
+export function guardarCopiaAparte(texto, tipo = '') {
+  const instante = new Date().toISOString().replace(/[:.]/g, '-');
+  const base = `${PREFIJO_COPIA}${tipo ? `${tipo}-` : ''}${instante}`;
+  let clave = base;
+  try {
+    // Dos copias en el mismo milisegundo no se pisan: …Z, …Z-001, …Z-002
+    for (let n = 1; localStorage.getItem(clave) !== null; n++) clave = `${base}-${String(n).padStart(3, '0')}`;
+    localStorage.setItem(clave, texto);
+  } catch {
+    return false;
+  }
+  if (TIPOS_SOLO_ULTIMA.includes(tipo)) {
+    // Se recogen primero: borrar mientras se recorre localStorage.key(i) saltaría claves
+    for (const c of clavesDeCopia(tipo).filter((c) => c !== clave)) {
+      try {
+        localStorage.removeItem(c);
+      } catch {
+        // Si no se puede borrar, se queda: la nueva ya está guardada
+      }
+    }
+  }
+  return true;
+}
+
+/** Texto de la copia aparte más reciente de ese tipo (p. ej. 'sync'), o null. */
+export function ultimaCopiaAparte(tipo) {
+  // El instante va en formato ISO: el orden alfabético es el orden en el tiempo
+  const ultima = clavesDeCopia(tipo).sort().pop();
+  return ultima ? localStorage.getItem(ultima) : null;
 }
 
 /** Mensaje para la persona si al arrancar hubo datos dañados (o null). */
@@ -121,19 +171,32 @@ function instanteNormalizado(valor) {
  * (Se usa con los datos locales, las copias y la sincronización.)
  */
 export function validarEntradas(lista) {
-  if (!Array.isArray(lista)) return [];
+  return separarEntradas(lista).validas;
+}
+
+/** Se puede mostrar: tiene id, tipo, título y una fecha real. */
+const esMostrable = (e) =>
+  e &&
+  typeof e.id === 'string' && e.id.length > 0 &&
+  TIPOS_VALIDOS.includes(e.tipo) &&
+  typeof e.titulo === 'string' &&
+  esFechaReal(e.fecha);
+
+/**
+ * Como validarEntradas, pero devuelve también las entradas ORIGINALES
+ * (sin tocar) que se han descartado: las que no se pueden mostrar y las
+ * versiones antiguas de ids repetidos. Si `lista` no es un array: todo vacío.
+ */
+export function separarEntradas(lista) {
+  if (!Array.isArray(lista)) return { validas: [], descartadas: [] };
   const ahora = new Date().toISOString();
+  const descartadas = lista.filter((e) => !esMostrable(e));
 
   const limpias = lista
-    .filter((e) =>
-      e &&
-      typeof e.id === 'string' && e.id.length > 0 &&
-      TIPOS_VALIDOS.includes(e.tipo) &&
-      typeof e.titulo === 'string' &&
-      esFechaReal(e.fecha))
+    .filter(esMostrable)
     .map((e) => {
       const actualizada = instanteNormalizado(e.actualizada);
-      return {
+      const limpia = {
         id: e.id,
         tipo: e.tipo,
         titulo: e.titulo.slice(0, 200),
@@ -151,13 +214,21 @@ export function validarEntradas(lista) {
         creada: instanteNormalizado(e.creada) ?? actualizada ?? ahora,
         actualizada: actualizada ?? NUNCA,
       };
+      return { original: e, limpia };
     });
 
   // Ids repetidos: gana la más reciente (el Map conserva el orden de la primera aparición)
   const porId = new Map();
-  for (const e of limpias) {
-    const previa = porId.get(e.id);
-    if (!previa || e.actualizada > previa.actualizada) porId.set(e.id, e);
+  for (const par of limpias) {
+    const previo = porId.get(par.limpia.id);
+    if (!previo) {
+      porId.set(par.limpia.id, par);
+    } else if (par.limpia.actualizada > previo.limpia.actualizada) {
+      porId.set(par.limpia.id, par);
+      descartadas.push(previo.original);
+    } else {
+      descartadas.push(par.original);
+    }
   }
-  return [...porId.values()];
+  return { validas: [...porId.values()].map((par) => par.limpia), descartadas };
 }
