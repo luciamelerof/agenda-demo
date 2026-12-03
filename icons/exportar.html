@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Exportar iconos · Agenda</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="exportar.css">
+</head>
+<body>
+  <main>
+    <h1>Exportar iconos</h1>
+    <p>Dibuja cada icono SVG en un lienzo y lo descarga como PNG con su nombre exacto. Después, mueve los PNG descargados a la carpeta <code>icons/</code> del proyecto.</p>
+    <p><button type="button" data-todos>Descargar todos</button></p>
+    <ul class="lista" data-lista></ul>
+    <p class="estado" data-estado role="status" aria-live="polite"></p>
+  </main>
+  <script type="module" src="exportar.js"></script>
+</body>
+</html>

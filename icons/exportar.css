@@ -1,0 +1,72 @@
+/* exportar.css — Página de herramienta: sencilla y con los colores de la agenda */
+body {
+  margin: 0;
+  background: #F3EEE3;
+  color: #1E1A16;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+h1 {
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+
+button {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid #1E1A16;
+  border-radius: 6px;
+  background: #FAF7F0;
+  color: #1E1A16;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid #B3361E;
+  outline-offset: 2px;
+}
+
+[data-todos] {
+  background: #B3361E;
+  border-color: #B3361E;
+  color: #FAF7F0;
+}
+
+.lista {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 1px solid #BFB3A0;
+  border-radius: 6px;
+  background: #FAF7F0;
+}
+
+.lista canvas {
+  width: 64px;
+  height: 64px;
+  border: 1px dashed #BFB3A0;
+  image-rendering: auto;
+}
+
+.lista span {
+  flex: 1;
+}
+
+code {
+  font-family: Consolas, monospace;
+}
