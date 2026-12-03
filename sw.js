@@ -9,7 +9,7 @@
 //
 // Al añadir o quitar archivos, actualiza ARCHIVOS_BASE y sube VERSION.
 
-const VERSION = 'agenda-demo-v4';
+const VERSION = 'agenda-demo-v5';
 const ESPERA_RED_MS = 4000;
 
 const ARCHIVOS_BASE = [
@@ -93,7 +93,10 @@ self.addEventListener('fetch', (evento) => {
 async function primeroLaRed(request) {
   const cache = await caches.open(VERSION);
   try {
-    const respuesta = await conLimite(fetch(request), ESPERA_RED_MS);
+    // 'no-cache': pide siempre la versión nueva al servidor (si no cambió, llega
+    // un 304 rapidísimo). Así no se mezclan archivos viejos y nuevos tras publicar.
+    const pedido = request.mode === 'navigate' ? fetch(request) : fetch(request, { cache: 'no-cache' });
+    const respuesta = await conLimite(pedido, ESPERA_RED_MS);
     if (respuesta.ok) cache.put(clave(request), respuesta.clone());
     return respuesta;
   } catch {

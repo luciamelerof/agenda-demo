@@ -1842,10 +1842,17 @@ a.btn {
 }
 
 .widget-config__enlace {
+  flex: none; /* en columna, la base de 12rem lo hacía altísimo */
   width: 100%;
   max-width: none;
+  min-height: 0;
+  height: auto;
+  padding-block: var(--s-2);
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
+  line-height: 1.5;
+  word-break: break-all;
+  resize: none;
 }
 
 /* El widget es para el escritorio de Windows: en móvil y tablet no se muestra */
