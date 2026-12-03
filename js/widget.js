@@ -18,7 +18,7 @@ import { pintarEntradasDia, pintarMarcas, describirDia, pintarProximos } from '.
 import { pintarResumenDia, pintarEstadisticas, decorarDiaHeat, describirHeat } from './vista-resumen.js';
 import { cargarFestivos, decorarFestivo, pintarFestivo, describirFestivo } from './festivos.js';
 import { iniciarAnadidoRapido } from './anadido-rapido.js';
-import { iniciarAutomatica, usarCodigoDelEnlace, info as infoSync, alCambiar as alCambiarSync } from './sync.js';
+import { iniciarAutomatica, sincronizar, usarCodigoDelEnlace, info as infoSync, alCambiar as alCambiarSync } from './sync.js';
 import { crear, conservarFoco, aviso } from './ui.js';
 import { problemaDeCarga, pedirAlmacenamientoPersistente } from './almacenamiento.js';
 
@@ -158,7 +158,16 @@ cargarFestivos([anio, anio + 1]).then(pintarTodo);
 
 (async () => {
   if (codigoSync) await usarCodigoDelEnlace(codigoSync);
-  iniciarAutomatica();
+  // En Lively el widget tiene su propio almacenamiento: lo que cambias en el
+  // navegador o en el móvil le llega por la nube. Se mira cada 30 s (si no hay
+  // cambios, es solo una consulta pequeña) y al pasar el ratón por encima.
+  iniciarAutomatica({ cadaMs: 30_000 });
+  let ultimaAlPasar = 0;
+  document.querySelector('.widget').addEventListener('pointerenter', () => {
+    if (Date.now() - ultimaAlPasar < 5000) return;
+    ultimaAlPasar = Date.now();
+    sincronizar();
+  });
   pintarEstadoSync();
 })();
 

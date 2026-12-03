@@ -253,8 +253,9 @@ export function desactivar() {
 let temporizador = null;
 
 /** Cuándo se sincroniza sola: al abrir, al cambiar algo (2 s después),
- *  al volver a la app, al recuperar conexión y cada 5 minutos. */
-export function iniciarAutomatica() {
+ *  al volver a la app, al recuperar conexión y cada `cadaMs` (5 minutos;
+ *  el widget usa menos, porque en Lively nunca "vuelve" a la pestaña). */
+export function iniciarAutomatica({ cadaMs = 5 * 60_000 } = {}) {
   if (!info().disponible) return;
   E.suscribir(({ origen } = {}) => {
     if (origen === 'sync' || !estado.codigo) return;
@@ -267,6 +268,6 @@ export function iniciarAutomatica() {
   window.addEventListener('online', () => sincronizar());
   setInterval(() => {
     if (!document.hidden) sincronizar();
-  }, 5 * 60_000);
+  }, cadaMs);
   sincronizar();
 }
