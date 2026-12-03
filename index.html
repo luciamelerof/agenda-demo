@@ -302,9 +302,17 @@
               </select>
             </div>
             <div class="widget-config__fila">
-              <label class="ajuste__etiqueta" for="w-fondo">Color del resto del escritorio</label>
+              <label class="ajuste__etiqueta" for="w-tipo-fondo">Fondo del escritorio</label>
+              <select class="ajuste__campo" id="w-tipo-fondo" name="tipoFondo">
+                <option value="tema">A juego con el tema</option>
+                <option value="color">Un color fijo</option>
+              </select>
+            </div>
+            <div class="widget-config__fila" data-widget="fila-color" hidden>
+              <label class="ajuste__etiqueta" for="w-fondo">Color del fondo</label>
               <input class="widget-config__color" id="w-fondo" name="fondo" type="color" value="#2b2a2e">
             </div>
+            <p class="ajuste__ayuda">En el widget, el botón del sol y la luna cambia entre claro y oscuro sin volver a copiar el enlace.</p>
             <div class="widget-config__fila">
               <label class="widget-config__casilla">
                 <input type="checkbox" name="sync" checked>

@@ -6,7 +6,9 @@
 :root {
   --widget-ancho: 420px;
   --widget-barra: 48px; /* la barra de tareas de Windows tapa el fondo por abajo */
-  --widget-fondo: color-mix(in oklab, var(--ink) 85%, var(--accent)); /* se cambia con ?fondo= */
+  /* Resto del escritorio: a juego con el tema (papel algo más oscuro en claro,
+     gris carbón en oscuro). Con ?fondo= se usa un color fijo. */
+  --widget-fondo: color-mix(in oklab, var(--bg) 82%, var(--ink));
 
   /* Fondo de escritorio: sin animaciones, para gastar lo mínimo */
   --dur-fast: 0ms;
@@ -66,13 +68,33 @@ body {
   color: var(--accent);
 }
 
+/* Marca y estado de la sincronización, uno encima del otro */
+.widget__titulo {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.widget__marca {
+  line-height: 1.1;
+}
+
 .widget__sync {
+  overflow: hidden;
   font-size: var(--fs-xs);
   color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.widget__tema {
+  flex: none;
 }
 
 .widget__abrir {
-  margin-left: auto;
+  flex: none;
+  white-space: nowrap;
   font-size: var(--fs-xs);
 }
 

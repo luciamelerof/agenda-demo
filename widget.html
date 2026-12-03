@@ -26,8 +26,13 @@
 <body class="widget-fondo">
   <aside class="widget" aria-label="Agenda">
     <header class="widget__cabecera">
-      <p class="widget__marca">Agenda<span>.</span></p>
-      <span class="widget__sync" data-w="sync"></span>
+      <div class="widget__titulo">
+        <p class="widget__marca">Agenda<span>.</span></p>
+        <span class="widget__sync" data-w="sync"></span>
+      </div>
+      <button class="btn btn--fantasma btn--icono widget__tema" type="button" data-w="tema" aria-label="Cambiar a modo oscuro" title="Claro u oscuro">
+        <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#moon"></use></svg>
+      </button>
       <a class="btn btn--fantasma widget__abrir" href="./" target="_blank" rel="noopener">
         <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"></use></svg>
         Abrir agenda

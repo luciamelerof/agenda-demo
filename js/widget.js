@@ -7,6 +7,7 @@
 //     ancho  380-480 (px)
 //     tema   auto | claro | oscuro
 //     fondo  color en hexadecimal (sin #) para el resto de la pantalla
+//            (si no se pone, el fondo va a juego con el tema: claro u oscuro)
 //     #sync  código de sincronización (tras #: nunca se envía a ningún servidor)
 //
 // Reutiliza los mismos módulos que la agenda: no hay lógica ni estilos duplicados.
@@ -35,13 +36,48 @@ raiz.dataset.lado = lado;
 const ancho = Math.min(480, Math.max(380, Number(parametros.get('ancho')) || 420));
 raiz.style.setProperty('--widget-ancho', `${ancho}px`);
 
-const tema = { claro: 'light', oscuro: 'dark' }[parametros.get('tema')];
+// Tema: el del enlace, salvo que se haya cambiado con el botón del propio widget.
+// Lo elegido con el botón se recuerda mientras el enlace no cambie de tema.
+const CLAVE_TEMA = 'agenda-demo.widgetTema';
+const temaEnlace = parametros.get('tema') ?? 'auto';
+const tema = { claro: 'light', oscuro: 'dark' }[temaEnlace];
 if (tema) raiz.dataset.theme = tema;
+try {
+  const guardado = JSON.parse(localStorage.getItem(CLAVE_TEMA) ?? 'null');
+  if (guardado?.enlace === temaEnlace && ['light', 'dark'].includes(guardado.tema)) raiz.dataset.theme = guardado.tema;
+} catch {
+  // Sin localStorage, se usa el tema del enlace
+}
 
 const fondo = parametros.get('fondo');
 if (/^[0-9a-f]{6}$/i.test(fondo ?? '')) raiz.style.setProperty('--widget-fondo', `#${fondo}`);
 
 const codigoSync = new URLSearchParams(location.hash.slice(1)).get('sync');
+
+// Botón sol/luna: cambia entre claro y oscuro al momento (el fondo del escritorio
+// cambia a juego, salvo que el enlace lleve un color de fondo fijo)
+const botonTema = document.querySelector('[data-w="tema"]');
+const temaActual = () => raiz.dataset.theme
+  ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+function pintarBotonTema() {
+  const oscuro = temaActual() === 'dark';
+  botonTema.setAttribute('aria-label', oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+  botonTema.querySelector('use').setAttribute('href', `assets/icons.svg#${oscuro ? 'sun' : 'moon'}`);
+}
+
+botonTema.addEventListener('click', () => {
+  const nuevo = temaActual() === 'dark' ? 'light' : 'dark';
+  raiz.dataset.theme = nuevo;
+  try {
+    localStorage.setItem(CLAVE_TEMA, JSON.stringify({ enlace: temaEnlace, tema: nuevo }));
+  } catch {
+    // Si no se puede guardar, dura hasta recargar
+  }
+  pintarBotonTema();
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pintarBotonTema);
+pintarBotonTema();
 
 // -----------------------------------------------------------------------------
 // Pintado

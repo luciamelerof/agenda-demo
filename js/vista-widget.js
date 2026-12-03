@@ -14,12 +14,14 @@ export function iniciarVistaWidget(form) {
 
   function enlace() {
     const url = new URL('widget.html', location.href);
-    url.search = new URLSearchParams({
+    const datos = {
       lado: form.elements.lado.value,
       ancho: form.elements.ancho.value,
       tema: form.elements.tema.value,
-      fondo: form.elements.fondo.value.replace('#', ''),
-    });
+    };
+    // Sin "fondo", el resto del escritorio va a juego con el tema
+    if (form.elements.tipoFondo.value === 'color') datos.fondo = form.elements.fondo.value.replace('#', '');
+    url.search = new URLSearchParams(datos);
     const sync = infoSync();
     // El código va tras "#": el navegador nunca lo envía a ningún servidor
     if (casillaSync.checked && sync.activa) url.hash = `sync=${sync.codigo}`;
@@ -40,6 +42,7 @@ export function iniciarVistaWidget(form) {
       ? 'El widget verá y guardará lo mismo que esta agenda.'
       : 'Sin sincronización, el widget de Lively tendrá su propia agenda, vacía: no verá lo que apuntes aquí, aunque la vista previa sí lo muestre.';
     valorAncho.textContent = `${form.elements.ancho.value} px`;
+    form.querySelector('[data-widget="fila-color"]').hidden = form.elements.tipoFondo.value !== 'color';
     salida.value = enlace();
     vistaPrevia.href = salida.value;
   }
