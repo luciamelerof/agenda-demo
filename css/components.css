@@ -1855,9 +1855,18 @@ a.btn {
   resize: none;
 }
 
-/* El widget es para el escritorio de Windows: en móvil y tablet no se muestra */
-@media (max-width: 1023px) {
-  .solo-escritorio {
-    display: none;
+/* En pantallas estrechas, las opciones van una debajo de otra y ocupan todo el ancho */
+@media (max-width: 599px) {
+  .widget-config__fila {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .widget-config__fila .ajuste__campo,
+  .widget-config__rango {
+    max-width: none;
+    flex-basis: auto;
+  }
+  .widget-config .ajuste__botones .btn {
+    flex: 1 1 auto;
   }
 }
